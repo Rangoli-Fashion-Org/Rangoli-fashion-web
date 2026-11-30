@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { Plus, Edit2, Trash2, Upload } from 'lucide-react';
 import { fetchAdminApi } from '@/lib/api';
 import { ImageDropzone } from '@/components/ImageDropzone';
+import { DeleteConfirmModal } from '@/components/DeleteConfirmModal';
 
 export default function AdminCollectionsPage() {
   const [collections, setCollections] = useState<any[]>([]);
@@ -18,6 +19,8 @@ export default function AdminCollectionsPage() {
   const [description, setDescription] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [displayOrder, setDisplayOrder] = useState(0);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const loadCollections = async () => {
     setIsLoading(true);
@@ -72,10 +75,15 @@ export default function AdminCollectionsPage() {
     loadCollections();
   };
 
-  const handleDelete = async (id: string) => {
-    if (confirm('Delete this collection?')) {
-      await fetchAdminApi(`/collections/${id}`, { method: 'DELETE' });
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setIsDeleting(true);
+    try {
+      await fetchAdminApi(`/collections/${deleteTarget.id}`, { method: 'DELETE' });
+      setDeleteTarget(null);
       loadCollections();
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -199,7 +207,7 @@ export default function AdminCollectionsPage() {
                       <Edit2 size={15} />
                     </button>
                     <button
-                      onClick={() => handleDelete(c.id)}
+                      onClick={() => setDeleteTarget({ id: c.id, title: c.name })}
                       className="p-1 text-red-600 hover:bg-red-50 rounded"
                       title="Delete Collection"
                     >
@@ -217,6 +225,17 @@ export default function AdminCollectionsPage() {
           </div>
         )}
       </div>
+      {/* Reusable Delete Confirmation Modal */}
+      <DeleteConfirmModal
+        isOpen={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+        title="Delete Collection"
+        itemName={deleteTarget?.title}
+        message="Are you sure you want to delete this collection? It will be removed from the homepage collections carousel."
+        confirmText="Delete Collection"
+        isLoading={isDeleting}
+      />
     </div>
   );
 }

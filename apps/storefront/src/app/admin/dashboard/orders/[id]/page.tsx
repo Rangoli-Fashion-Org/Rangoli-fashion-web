@@ -127,10 +127,6 @@ export default function OrderDetailsPage({ params }: { params: { id: string } })
                   <span>-{formatINR(order.discountAmount)}</span>
                 </div>
               )}
-              <div className="flex justify-between">
-                <span>Shipping Fee</span>
-                <span>{order.shippingFee === 0 ? 'FREE' : formatINR(order.shippingFee)}</span>
-              </div>
               <div className="flex justify-between text-sm font-bold text-[#191714] pt-2 border-t border-[#E8DFD0]">
                 <span>Total Amount</span>
                 <span>{formatINR(order.totalAmount)}</span>

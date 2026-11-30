@@ -7,8 +7,6 @@ import { fetchAdminApi } from '../../../lib/api';
 export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<Record<string, string>>({});
   const [announcementText, setAnnouncementText] = useState('');
-  const [freeShippingThreshold, setFreeShippingThreshold] = useState('1999');
-  const [standardShippingFee, setStandardShippingFee] = useState('99');
   const [returnDays, setReturnDays] = useState('7');
   const [returnPolicyText, setReturnPolicyText] = useState('');
   const [termsText, setTermsText] = useState('');
@@ -21,8 +19,6 @@ export default function AdminSettingsPage() {
       if (res.success && res.data) {
         setSettings(res.data);
         setAnnouncementText(res.data.announcement_bar_text || '');
-        setFreeShippingThreshold(res.data.free_shipping_threshold || '1999');
-        setStandardShippingFee(res.data.standard_shipping_fee || '99');
         setReturnDays(res.data.return_policy_days || '7');
         setReturnPolicyText(res.data.return_policy_text || '');
         setTermsText(res.data.terms_and_conditions || '');
@@ -43,11 +39,11 @@ export default function AdminSettingsPage() {
       }),
       fetchAdminApi('/settings/admin/key/free_shipping_threshold', {
         method: 'PUT',
-        body: JSON.stringify({ value: freeShippingThreshold, group: 'SHIPPING' }),
+        body: JSON.stringify({ value: '0', group: 'SHIPPING' }),
       }),
       fetchAdminApi('/settings/admin/key/standard_shipping_fee', {
         method: 'PUT',
-        body: JSON.stringify({ value: standardShippingFee, group: 'SHIPPING' }),
+        body: JSON.stringify({ value: '0', group: 'SHIPPING' }),
       }),
       fetchAdminApi('/settings/admin/key/return_policy_days', {
         method: 'PUT',
@@ -96,37 +92,15 @@ export default function AdminSettingsPage() {
           />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div>
-            <label className="block text-[#746D62] mb-1 font-medium">Free Shipping Threshold (₹)</label>
-            <input
-              type="number"
-              required
-              value={freeShippingThreshold}
-              onChange={(e) => setFreeShippingThreshold(e.target.value)}
-              className="w-full border border-[#E8DFD0] rounded-md p-2.5 text-[#191714]"
-            />
-          </div>
-          <div>
-            <label className="block text-[#746D62] mb-1 font-medium">Standard Shipping Fee (₹)</label>
-            <input
-              type="number"
-              required
-              value={standardShippingFee}
-              onChange={(e) => setStandardShippingFee(e.target.value)}
-              className="w-full border border-[#E8DFD0] rounded-md p-2.5 text-[#191714]"
-            />
-          </div>
-          <div>
-            <label className="block text-[#746D62] mb-1 font-medium">Return Window (Days)</label>
-            <input
-              type="number"
-              required
-              value={returnDays}
-              onChange={(e) => setReturnDays(e.target.value)}
-              className="w-full border border-[#E8DFD0] rounded-md p-2.5 text-[#191714]"
-            />
-          </div>
+        <div>
+          <label className="block text-[#746D62] mb-1 font-medium">Return Window (Days)</label>
+          <input
+            type="number"
+            required
+            value={returnDays}
+            onChange={(e) => setReturnDays(e.target.value)}
+            className="w-full border border-[#E8DFD0] rounded-md p-2.5 text-[#191714]"
+          />
         </div>
 
         <div>

@@ -95,29 +95,6 @@ export const CartDrawer: React.FC = () => {
             </button>
           </div>
 
-          {/* Free Shipping Tracker */}
-          {cart && cart.subtotal > 0 && (
-            <div className="bg-[#FFF8ED] px-4 py-2.5 border-b border-[#E8DFD0] text-xs">
-              {cart.freeShippingRemaining > 0 ? (
-                <p className="text-[#746D62]">
-                  Add <span className="font-bold text-[#003D2D]">{formatINR(cart.freeShippingRemaining)}</span> more to unlock <span className="font-semibold text-[#003D2D]">FREE SHIPPING</span>!
-                </p>
-              ) : (
-                <p className="font-semibold text-[#003D2D] flex items-center">
-                  🎉 Congratulations! You have unlocked FREE SHIPPING.
-                </p>
-              )}
-              <div className="mt-1.5 w-full bg-[#E8DFD0] h-1.5 rounded-full overflow-hidden">
-                <div
-                  className="bg-[#C9A34A] h-full transition-all duration-300"
-                  style={{
-                    width: `${Math.min(100, (cart.subtotal / (cart.freeShippingThreshold || 1999)) * 100)}%`,
-                  }}
-                />
-              </div>
-            </div>
-          )}
-
           {/* Cart Items List */}
           <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
             {!cart || cart.items.length === 0 ? (
@@ -255,12 +232,6 @@ export const CartDrawer: React.FC = () => {
                     <span>-{formatINR(cart.discountAmount)}</span>
                   </div>
                 )}
-                <div className="flex justify-between">
-                  <span>Shipping</span>
-                  <span className="text-[#191714] font-medium">
-                    {cart.shippingFee === 0 ? 'FREE' : formatINR(cart.shippingFee)}
-                  </span>
-                </div>
                 <div className="flex justify-between text-sm font-bold text-[#191714] pt-2 border-t border-[#E8DFD0]">
                   <span>Total</span>
                   <span>{formatINR(cart.total)}</span>

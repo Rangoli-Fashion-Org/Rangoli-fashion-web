@@ -13,9 +13,9 @@ export default function ShippingPolicyPage() {
 
         <div className="bg-white p-8 sm:p-10 rounded-2xl border border-[#E8DFD0] shadow-xs text-xs sm:text-sm text-[#746D62] space-y-5 leading-relaxed">
           <section className="space-y-2">
-            <h2 className="font-serif text-base font-bold text-[#003D2D]">Free Shipping Threshold</h2>
+            <h2 className="font-serif text-base font-bold text-[#003D2D]">Free Shipping Across India</h2>
             <p>
-              We offer complimentary standard shipping across India on all orders exceeding <strong>₹1,999</strong>. For orders below this threshold, a flat shipping charge of ₹99 applies.
+              We offer complimentary free shipping across India on all orders with zero delivery charges, regardless of cart value.
             </p>
           </section>
 

@@ -167,7 +167,7 @@ export default function CheckoutPage() {
         currency: razorpayData.currency || 'INR',
         name: 'Rangoli Fashions',
         description: `Order #${order.orderNumber}`,
-        image: '/brand/rf-monogram.jpg',
+        image: typeof window !== 'undefined' ? `${window.location.origin}/brand/rf-monogram.jpg` : undefined,
         order_id: razorpayData.order_id,
         handler: async (response: any) => {
           // 4. Verify Payment Signature on Backend (Single source of truth)
@@ -206,6 +206,10 @@ export default function CheckoutPage() {
 
       if (typeof (window as any).Razorpay !== 'undefined') {
         const rzp = new (window as any).Razorpay(rzpOptions);
+        rzp.on('payment.failed', function (response: any) {
+          setErrorMessage(response.error?.description || 'Payment was unsuccessful. Please try again.');
+          setIsSubmitting(false);
+        });
         rzp.open();
       } else {
         // Fallback if Razorpay SDK failed to load
@@ -484,12 +488,6 @@ export default function CheckoutPage() {
                     <span>-{formatINR(cart.discountAmount)}</span>
                   </div>
                 )}
-                <div className="flex justify-between">
-                  <span>Shipping Fee</span>
-                  <span className="text-[#191714] font-medium">
-                    {cart.shippingFee === 0 ? 'FREE' : formatINR(cart.shippingFee)}
-                  </span>
-                </div>
                 <div className="flex justify-between text-base font-bold text-[#191714] pt-3 border-t border-[#E8DFD0]">
                   <span>Total Amount</span>
                   <span>{formatINR(cart.total)}</span>

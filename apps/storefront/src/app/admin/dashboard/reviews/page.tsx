@@ -3,10 +3,13 @@
 import React, { useState, useEffect } from 'react';
 import { Star, CheckCircle, XCircle, Trash2 } from 'lucide-react';
 import { fetchAdminApi } from '@/lib/admin-api';
+import { DeleteConfirmModal } from '@/components/admin/DeleteConfirmModal';
 
 export default function AdminReviewsPage() {
   const [reviews, setReviews] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const loadReviews = async () => {
     setIsLoading(true);
@@ -29,10 +32,15 @@ export default function AdminReviewsPage() {
     loadReviews();
   };
 
-  const handleDelete = async (id: string) => {
-    if (confirm('Delete this review permanently?')) {
-      await fetchAdminApi(`/reviews/admin/${id}`, { method: 'DELETE' });
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setIsDeleting(true);
+    try {
+      await fetchAdminApi(`/reviews/admin/${deleteTarget.id}`, { method: 'DELETE' });
+      setDeleteTarget(null);
       loadReviews();
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -87,7 +95,7 @@ export default function AdminReviewsPage() {
                   )}
 
                   <button
-                    onClick={() => handleDelete(r.id)}
+                    onClick={() => setDeleteTarget({ id: r.id, title: `Review by ${r.authorName}` })}
                     className="p-1.5 text-red-600 hover:bg-red-50 rounded"
                     title="Delete Review"
                   >
@@ -104,6 +112,17 @@ export default function AdminReviewsPage() {
           </div>
         )}
       </div>
+      {/* Reusable Delete Confirmation Modal */}
+      <DeleteConfirmModal
+        isOpen={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+        title="Delete Review"
+        itemName={deleteTarget?.title}
+        message="Are you sure you want to permanently delete this customer review? It will be removed from the product page."
+        confirmText="Delete Review"
+        isLoading={isDeleting}
+      />
     </div>
   );
 }

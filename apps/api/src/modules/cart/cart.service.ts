@@ -311,12 +311,10 @@ export class CartService {
       };
     });
 
-    // Check free shipping threshold (default 1999 from reference design)
-    const thresholdSetting = await this.prisma.storeSetting.findUnique({
-      where: { key: 'free_shipping_threshold' },
-    });
-    const freeShippingThreshold = thresholdSetting ? parseFloat(thresholdSetting.value) : 1999;
-    const shippingFee = subtotal >= freeShippingThreshold || subtotal === 0 ? 0 : 99;
+    // Free shipping storewide on all orders - no shipping charge
+    const shippingFee = 0;
+    const freeShippingThreshold = 0;
+    const freeShippingRemaining = 0;
 
     let discountAmount = 0;
     if (cart.couponCode) {
@@ -337,7 +335,7 @@ export class CartService {
       }
     }
 
-    const total = Math.max(0, subtotal - discountAmount + shippingFee);
+    const total = Math.max(0, subtotal - discountAmount);
 
     return {
       id: cart.id,
@@ -350,7 +348,7 @@ export class CartService {
       discountAmount,
       shippingFee,
       freeShippingThreshold,
-      freeShippingRemaining: Math.max(0, freeShippingThreshold - subtotal),
+      freeShippingRemaining,
       total,
     };
   }

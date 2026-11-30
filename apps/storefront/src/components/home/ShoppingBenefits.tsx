@@ -6,16 +6,11 @@ import { fetchApi } from '../../lib/api';
 import { formatINR } from '@rangoli/validation';
 
 export const ShoppingBenefits: React.FC = () => {
-  const [threshold, setThreshold] = useState<number>(1999);
   const [returnDays, setReturnDays] = useState<string>('7');
 
   useEffect(() => {
     fetchApi<Record<string, string>>('/settings/public').then((res) => {
       if (res.success && res.data) {
-        if (res.data.free_shipping_threshold) {
-          const val = parseInt(res.data.free_shipping_threshold, 10);
-          if (!isNaN(val)) setThreshold(val);
-        }
         if (res.data.return_policy_days) {
           setReturnDays(res.data.return_policy_days);
         }
@@ -26,8 +21,8 @@ export const ShoppingBenefits: React.FC = () => {
   const benefits = [
     {
       icon: <Truck className="w-4 h-4 sm:w-5 sm:h-5 text-[#003D2D]" />,
-      title: 'Complimentary Delivery',
-      subtitle: `On orders above ${formatINR(threshold)}`,
+      title: 'Free Shipping',
+      subtitle: 'On all orders',
     },
     {
       icon: <RotateCcw className="w-4 h-4 sm:w-5 sm:h-5 text-[#003D2D]" />,

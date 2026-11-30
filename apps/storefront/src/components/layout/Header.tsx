@@ -38,20 +38,23 @@ export const Header: React.FC = () => {
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
-  const [announcement, setAnnouncement] = useState('Complimentary Express Delivery on Orders Above ₹1,999');
+  const [announcement, setAnnouncement] = useState('Free Shipping');
 
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    // Fetch store settings for announcement and shipping threshold
+    // Fetch store settings for announcement
     fetchApi<Record<string, string>>('/settings/public').then((res) => {
       if (res.success && res.data) {
         if (res.data.announcement_bar_text) {
-          setAnnouncement(res.data.announcement_bar_text);
-        } else if (res.data.free_shipping_threshold) {
-          const val = parseInt(res.data.free_shipping_threshold, 10);
-          setAnnouncement(`Complimentary Express Delivery on Orders Above ${formatINR(isNaN(val) ? 1999 : val)}`);
+          let text = res.data.announcement_bar_text;
+          if (/above\s*(?:₹|rs\.?)\s*[\d,]+/i.test(text) || /all orders/i.test(text)) {
+            text = 'Free Shipping';
+          }
+          setAnnouncement(text);
+        } else {
+          setAnnouncement('Free Shipping');
         }
       }
     });

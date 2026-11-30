@@ -6,12 +6,15 @@ import Image from 'next/image';
 import { Plus, Search, Edit2, Trash2, CheckCircle2, XCircle } from 'lucide-react';
 import { fetchAdminApi } from '../../../lib/api';
 import { formatINR } from '@rangoli/validation';
+import { DeleteConfirmModal } from '@/components/DeleteConfirmModal';
 
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<any[]>([]);
   const [search, setSearch] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const loadProducts = async () => {
     setIsLoading(true);
@@ -27,10 +30,15 @@ export default function AdminProductsPage() {
     loadProducts();
   }, [search]);
 
-  const handleDelete = async (id: string) => {
-    if (confirm('Are you sure you want to permanently delete this product?')) {
-      await fetchAdminApi(`/products/${id}`, { method: 'DELETE' });
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setIsDeleting(true);
+    try {
+      await fetchAdminApi(`/products/${deleteTarget.id}`, { method: 'DELETE' });
+      setDeleteTarget(null);
       loadProducts();
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -180,7 +188,7 @@ export default function AdminProductsPage() {
                         <Edit2 size={15} />
                       </Link>
                       <button
-                        onClick={() => handleDelete(p.id)}
+                        onClick={() => setDeleteTarget({ id: p.id, title: p.name })}
                         className="p-1 text-red-600 hover:bg-red-50 rounded"
                         title="Delete Product"
                       >
@@ -199,6 +207,17 @@ export default function AdminProductsPage() {
           </div>
         )}
       </div>
+      {/* Reusable Delete Confirmation Modal */}
+      <DeleteConfirmModal
+        isOpen={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+        title="Delete Product"
+        itemName={deleteTarget?.title}
+        message="Are you sure you want to permanently delete this product? All related variants, inventory records, and images will be permanently removed."
+        confirmText="Delete Product"
+        isLoading={isDeleting}
+      />
     </div>
   );
 }
