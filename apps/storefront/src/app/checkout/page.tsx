@@ -32,6 +32,7 @@ export default function CheckoutPage() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [pendingOrder, setPendingOrder] = useState<{ id: string; orderNumber: string } | null>(null);
 
   // Prefill from user if logged in
   useEffect(() => {
@@ -110,35 +111,42 @@ export default function CheckoutPage() {
 
     try {
       const sessionId = getSessionId();
-      // 1. Create Order in Backend with stock verification & reservation
-      const orderRes = await fetchApi<any>('/orders', {
-        method: 'POST',
-        body: JSON.stringify({
-          customerName,
-          userEmail,
-          customerPhone,
-          shippingAddress: {
-            fullName: customerName,
-            phoneNumber: customerPhone,
-            street,
-            apartment,
-            city,
-            state,
-            postalCode,
-            country: 'India',
-          },
-          paymentMethod,
-          sessionId,
-        }),
-      });
+      let order = pendingOrder;
 
-      if (!orderRes.success || !orderRes.data) {
-        setErrorMessage(orderRes.message || 'Failed to initialize order');
-        setIsSubmitting(false);
-        return;
+      // 1. Create Order in Backend with stock verification & reservation (if not already created on this checkout)
+      if (!order) {
+        const orderRes = await fetchApi<any>('/orders', {
+          method: 'POST',
+          body: JSON.stringify({
+            customerName,
+            userEmail,
+            customerPhone,
+            shippingAddress: {
+              fullName: customerName,
+              phoneNumber: customerPhone,
+              street,
+              apartment,
+              city,
+              state,
+              postalCode,
+              country: 'India',
+            },
+            paymentMethod,
+            sessionId,
+          }),
+        });
+
+        if (!orderRes.success || !orderRes.data) {
+          setErrorMessage(orderRes.message || 'Failed to initialize order');
+          setIsSubmitting(false);
+          return;
+        }
+
+        order = {
+          id: orderRes.data.id,
+          orderNumber: orderRes.data.orderNumber,
+        };
       }
-
-      const order = orderRes.data;
 
       // 2. If COD, redirect immediately
       if (paymentMethod === 'COD') {
@@ -146,6 +154,9 @@ export default function CheckoutPage() {
         router.push(`/order-success?orderNumber=${order.orderNumber}`);
         return;
       }
+
+      // Save pending order so retrying Razorpay payment reuses the same order
+      setPendingOrder(order);
 
       // 3. If Razorpay, initialize Razorpay Gateway
       const razorpayOrderRes = await fetchApi<any>('/payments/razorpay/create-order', {
@@ -182,6 +193,7 @@ export default function CheckoutPage() {
           });
 
           if (verifyRes.success) {
+            setPendingOrder(null);
             await refreshCart();
             router.push(`/order-success?orderNumber=${order.orderNumber}`);
           } else {

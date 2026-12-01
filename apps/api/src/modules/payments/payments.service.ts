@@ -77,6 +77,7 @@ export class PaymentsService {
         amount: amountInPaise,
         currency: 'INR',
         receipt: order.orderNumber,
+        payment_capture: 1,
         notes: {
           orderId: order.id,
           orderNumber: order.orderNumber,
@@ -107,13 +108,81 @@ export class PaymentsService {
     }
   }
 
+  /**
+   * Idempotently marks an order as PAID & CONFIRMED and records the Payment row.
+   * Safe to call from frontend verify, Razorpay webhook, or admin sync.
+   */
+  private async markOrderAsPaid(
+    orderId: string,
+    razorpayOrderId: string,
+    razorpayPaymentId: string,
+    razorpaySignature?: string,
+  ) {
+    return this.prisma.$transaction(async (tx) => {
+      const existingOrder = await tx.order.findUnique({
+        where: { id: orderId },
+        include: { items: true },
+      });
+
+      if (!existingOrder) {
+        throw new NotFoundException('Order not found');
+      }
+
+      const existingPayment = await tx.payment.findFirst({
+        where: {
+          orderId,
+          status: PaymentStatus.PAID,
+        },
+      });
+
+      if (!existingPayment) {
+        await tx.payment.create({
+          data: {
+            orderId,
+            paymentMethod: PaymentMethod.RAZORPAY,
+            status: PaymentStatus.PAID,
+            amount: existingOrder.totalAmount,
+            razorpayOrderId,
+            razorpayPaymentId,
+            razorpaySignature: razorpaySignature || null,
+          },
+        });
+      }
+
+      const updatedOrder = await tx.order.update({
+        where: { id: orderId },
+        data: {
+          paymentStatus: PaymentStatus.PAID,
+          status:
+            existingOrder.status === OrderStatus.PENDING
+              ? OrderStatus.CONFIRMED
+              : existingOrder.status,
+          razorpayPaymentId,
+        },
+        include: { items: true },
+      });
+
+      return updatedOrder;
+    });
+  }
+
   async verifyPayment(dto: VerifyPaymentDto) {
     const order = await this.prisma.order.findUnique({
       where: { id: dto.orderId },
+      include: { items: true },
     });
 
     if (!order) {
       throw new NotFoundException('Order not found');
+    }
+
+    // Idempotent return if webhook already confirmed this order
+    if (order.paymentStatus === PaymentStatus.PAID) {
+      return {
+        success: true,
+        message: 'Payment already verified and order confirmed',
+        order,
+      };
     }
 
     const keySecret = this.configService.get<string>('RAZORPAY_KEY_SECRET');
@@ -142,55 +211,125 @@ export class PaymentsService {
       }
     }
 
-    return this.prisma.$transaction(async (tx) => {
-      // Create payment record
-      await tx.payment.create({
-        data: {
-          orderId: order.id,
-          paymentMethod: PaymentMethod.RAZORPAY,
-          status: PaymentStatus.PAID,
-          amount: order.totalAmount,
-          razorpayOrderId: dto.razorpayOrderId,
-          razorpayPaymentId: dto.razorpayPaymentId,
-          razorpaySignature: dto.razorpaySignature,
-        },
-      });
+    const updatedOrder = await this.markOrderAsPaid(
+      order.id,
+      dto.razorpayOrderId,
+      dto.razorpayPaymentId,
+      dto.razorpaySignature,
+    );
 
-      // Update order status
-      const updatedOrder = await tx.order.update({
-        where: { id: order.id },
-        data: {
-          paymentStatus: PaymentStatus.PAID,
-          status: OrderStatus.CONFIRMED,
-          razorpayPaymentId: dto.razorpayPaymentId,
-        },
-        include: { items: true },
-      });
+    return {
+      success: true,
+      message: 'Payment verified and order confirmed successfully',
+      order: updatedOrder,
+    };
+  }
+
+  async syncRazorpayOrderPayment(orderId: string) {
+    const order = await this.prisma.order.findUnique({
+      where: { id: orderId },
+      include: { items: true },
+    });
+
+    if (!order) {
+      throw new NotFoundException('Order not found');
+    }
+
+    if (order.paymentStatus === PaymentStatus.PAID) {
+      return {
+        success: true,
+        synced: false,
+        message: 'Order is already marked as PAID',
+        order,
+      };
+    }
+
+    if (!order.razorpayOrderId) {
+      throw new BadRequestException('No Razorpay Order ID linked to this order');
+    }
+
+    if (!this.razorpayInstance) {
+      throw new BadRequestException('Razorpay credentials are not configured on the server');
+    }
+
+    try {
+      const paymentsResponse = await this.razorpayInstance.orders.fetchPayments(
+        order.razorpayOrderId,
+      );
+      const payments = paymentsResponse?.items || [];
+      const capturedPayment = payments.find((p: any) => p.status === 'captured');
+
+      if (!capturedPayment) {
+        return {
+          success: false,
+          synced: false,
+          message: 'No captured payment found in Razorpay for this order yet.',
+          order,
+        };
+      }
+
+      const updatedOrder = await this.markOrderAsPaid(
+        order.id,
+        order.razorpayOrderId,
+        capturedPayment.id,
+      );
+
+      this.logger.log(
+        `Admin sync confirmed order #${order.orderNumber} with Razorpay payment ${capturedPayment.id}`,
+      );
 
       return {
         success: true,
-        message: 'Payment verified and order confirmed successfully',
+        synced: true,
+        message: 'Captured payment found in Razorpay! Order marked as PAID & CONFIRMED.',
         order: updatedOrder,
       };
-    });
+    } catch (error: any) {
+      this.logger.error(`Failed to sync Razorpay payment for order ${orderId}:`, error);
+      throw new BadRequestException(
+        `Failed to fetch payment status from Razorpay: ${error.message}`,
+      );
+    }
   }
 
-  async processWebhook(signature: string, payload: any, rawBody: string) {
+  async processWebhook(
+    signature: string,
+    payload: any,
+    rawBody: string | Buffer,
+    headerEventId?: string,
+  ) {
     const webhookSecret = this.configService.get<string>('RAZORPAY_WEBHOOK_SECRET');
 
     if (webhookSecret) {
+      if (!signature) {
+        throw new BadRequestException('Missing Razorpay webhook signature');
+      }
       const expectedSignature = crypto
         .createHmac('sha256', webhookSecret)
         .update(rawBody)
         .digest('hex');
 
-      if (expectedSignature !== signature) {
+      const expectedBuf = Buffer.from(expectedSignature, 'utf8');
+      const actualBuf = Buffer.from(signature, 'utf8');
+      if (
+        expectedBuf.length !== actualBuf.length ||
+        !crypto.timingSafeEqual(expectedBuf, actualBuf)
+      ) {
+        this.logger.warn('Rejected Razorpay webhook due to invalid signature');
         throw new BadRequestException('Invalid webhook signature');
       }
+    } else {
+      this.logger.warn(
+        'RAZORPAY_WEBHOOK_SECRET is not set; skipping webhook signature verification',
+      );
     }
 
-    const eventId = payload?.event_id || payload?.id || `evt_${Date.now()}`;
     const eventType = payload?.event;
+    const eventId =
+      headerEventId ||
+      payload?.event_id ||
+      payload?.id ||
+      `evt_${eventType || 'unknown'}_${payload?.payload?.payment?.entity?.id || Date.now()}`;
 
     // Idempotency check
     const existingEvent = await this.prisma.paymentWebhookEvent.findUnique({
@@ -206,29 +345,66 @@ export class PaymentsService {
       update: {},
       create: {
         eventId,
-        eventType,
+        eventType: eventType || 'unknown',
         payload: payload as any,
       },
     });
 
     try {
-      if (eventType === 'payment.captured' || eventType === 'order.paid') {
-        const paymentEntity = payload.payload?.payment?.entity;
-        const razorpayOrderId = paymentEntity?.order_id;
-        const razorpayPaymentId = paymentEntity?.id;
+      const paymentEntity = payload?.payload?.payment?.entity;
+      const orderEntity = payload?.payload?.order?.entity;
+      const razorpayOrderId = paymentEntity?.order_id || orderEntity?.id;
+      const razorpayPaymentId = paymentEntity?.id;
 
+      if (eventType === 'payment.captured' || eventType === 'order.paid') {
+        if (razorpayOrderId) {
+          const order = await this.prisma.order.findUnique({
+            where: { razorpayOrderId },
+          });
+
+          if (order) {
+            const expectedAmountPaise = Math.round(Number(order.totalAmount) * 100);
+            const paidAmountPaise = paymentEntity?.amount ?? orderEntity?.amount;
+            if (typeof paidAmountPaise === 'number' && paidAmountPaise !== expectedAmountPaise) {
+              this.logger.error(
+                `Webhook amount mismatch for order #${order.orderNumber}: expected ${expectedAmountPaise} paise, got ${paidAmountPaise} paise`,
+              );
+              throw new BadRequestException('Payment amount mismatch');
+            }
+
+            await this.markOrderAsPaid(
+              order.id,
+              razorpayOrderId,
+              razorpayPaymentId || `rzp_wh_${Date.now()}`,
+            );
+            this.logger.log(
+              `Webhook (${eventType}) confirmed order #${order.orderNumber} (${razorpayOrderId})`,
+            );
+          } else {
+            this.logger.warn(
+              `Webhook (${eventType}) received for unknown razorpayOrderId: ${razorpayOrderId}`,
+            );
+          }
+        }
+      } else if (eventType === 'payment.failed') {
         if (razorpayOrderId) {
           const order = await this.prisma.order.findUnique({
             where: { razorpayOrderId },
           });
 
           if (order && order.paymentStatus !== PaymentStatus.PAID) {
-            await this.prisma.order.update({
-              where: { id: order.id },
+            await this.prisma.payment.create({
               data: {
-                paymentStatus: PaymentStatus.PAID,
-                status: OrderStatus.CONFIRMED,
-                razorpayPaymentId,
+                orderId: order.id,
+                paymentMethod: PaymentMethod.RAZORPAY,
+                status: PaymentStatus.FAILED,
+                amount: order.totalAmount,
+                razorpayOrderId,
+                razorpayPaymentId: razorpayPaymentId || null,
+                errorReason:
+                  paymentEntity?.error_description ||
+                  paymentEntity?.error_reason ||
+                  'Payment failed via Razorpay webhook',
               },
             });
           }
