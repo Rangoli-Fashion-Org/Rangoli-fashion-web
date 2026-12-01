@@ -6,6 +6,7 @@ import { AuthProvider } from '../../context/AuthContext';
 import { CartProvider } from '../../context/CartContext';
 import { WishlistProvider } from '../../context/WishlistContext';
 import { AdminAuthProvider } from '../../context/AdminAuthContext';
+import { ToastProvider } from '../../context/ToastContext';
 import { Header } from './Header';
 import { Footer } from './Footer';
 import { CartDrawer } from '../cart/CartDrawer';
@@ -17,9 +18,11 @@ export const StoreLayoutShell: React.FC<{ children: React.ReactNode }> = ({ chil
   if (isAdminRoute) {
     return (
       <AdminAuthProvider>
-        <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#191714]">
-          {children}
-        </div>
+        <ToastProvider>
+          <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#191714]">
+            {children}
+          </div>
+        </ToastProvider>
       </AdminAuthProvider>
     );
   }
@@ -28,10 +31,12 @@ export const StoreLayoutShell: React.FC<{ children: React.ReactNode }> = ({ chil
     <AuthProvider>
       <WishlistProvider>
         <CartProvider>
-          <Header />
-          <main className="flex-1">{children}</main>
-          <Footer />
-          <CartDrawer />
+          <ToastProvider>
+            <Header />
+            <main className="flex-1">{children}</main>
+            <Footer />
+            <CartDrawer />
+          </ToastProvider>
         </CartProvider>
       </WishlistProvider>
     </AuthProvider>

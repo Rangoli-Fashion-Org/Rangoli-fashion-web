@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { Plus, Trash2, Edit2, TicketPercent } from 'lucide-react';
 import { fetchAdminApi } from '../../../lib/api';
 import { formatINR } from '@rangoli/validation';
+import { DeleteConfirmModal } from '@/components/DeleteConfirmModal';
 
 export default function AdminCouponsPage() {
   const [coupons, setCoupons] = useState<any[]>([]);
@@ -21,6 +22,8 @@ export default function AdminCouponsPage() {
   const [expiryDate, setExpiryDate] = useState('');
   const [usageLimit, setUsageLimit] = useState<number | ''>('');
   const [isActive, setIsActive] = useState(true);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const loadCoupons = async () => {
     setIsLoading(true);
@@ -81,10 +84,15 @@ export default function AdminCouponsPage() {
     loadCoupons();
   };
 
-  const handleDelete = async (id: string) => {
-    if (confirm('Delete this promotional coupon?')) {
-      await fetchAdminApi(`/coupons/${id}`, { method: 'DELETE' });
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setIsDeleting(true);
+    try {
+      await fetchAdminApi(`/coupons/${deleteTarget.id}`, { method: 'DELETE' });
+      setDeleteTarget(null);
       loadCoupons();
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -228,16 +236,16 @@ export default function AdminCouponsPage() {
                   </td>
                   <td className="p-3 font-medium text-[#191714]">{c.usageCount} times</td>
                   <td className="p-3">
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                      c.isActive ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-600'
-                    }`}>
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${c.isActive ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-600'
+                      }`}>
                       {c.isActive ? 'Active' : 'Disabled'}
                     </span>
                   </td>
                   <td className="p-3 text-right">
                     <button
-                      onClick={() => handleDelete(c.id)}
+                      onClick={() => setDeleteTarget({ id: c.id, title: c.code })}
                       className="p-1 text-red-600 hover:bg-red-50 rounded"
+                      title="Delete Coupon"
                     >
                       <Trash2 size={15} />
                     </button>
@@ -253,6 +261,17 @@ export default function AdminCouponsPage() {
           </div>
         )}
       </div>
+      {/* Reusable Delete Confirmation Modal */}
+      <DeleteConfirmModal
+        isOpen={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+        title="Delete Coupon"
+        itemName={deleteTarget?.title}
+        message="Are you sure you want to delete this promotional coupon code? Customers will no longer be able to apply it at checkout."
+        confirmText="Delete Coupon"
+        isLoading={isDeleting}
+      />
     </div>
   );
 }

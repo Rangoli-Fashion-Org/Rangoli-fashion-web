@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { Plus, Edit2, Trash2, Eye, EyeOff, Sparkles, X, Check, ArrowRight } from 'lucide-react';
 import { fetchAdminApi } from '@/lib/admin-api';
 import { ImageDropzone } from '@/components/admin/ImageDropzone';
+import { DeleteConfirmModal } from '@/components/admin/DeleteConfirmModal';
 
 export default function AdminBannersPage() {
   const [banners, setBanners] = useState<any[]>([]);
@@ -23,6 +24,8 @@ export default function AdminBannersPage() {
   const [isActive, setIsActive] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [statusMsg, setStatusMsg] = useState('');
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const loadBanners = async () => {
     setIsLoading(true);
@@ -111,10 +114,15 @@ export default function AdminBannersPage() {
     setBanners(banners.map((b) => (b.id === banner.id ? { ...b, isActive: updated } : b)));
   };
 
-  const handleDelete = async (id: string) => {
-    if (confirm('Are you sure you want to delete this banner?')) {
-      await fetchAdminApi(`/banners/${id}`, { method: 'DELETE' });
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setIsDeleting(true);
+    try {
+      await fetchAdminApi(`/banners/${deleteTarget.id}`, { method: 'DELETE' });
+      setDeleteTarget(null);
       loadBanners();
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -336,7 +344,7 @@ export default function AdminBannersPage() {
                     <Edit2 size={14} />
                   </button>
                   <button
-                    onClick={() => handleDelete(b.id)}
+                    onClick={() => setDeleteTarget({ id: b.id, title: b.title || 'Hero Banner' })}
                     className="p-2 bg-white border border-red-200 text-red-600 hover:bg-red-50 rounded-lg shadow-2xs transition-colors"
                     title="Delete Banner"
                   >
@@ -348,6 +356,17 @@ export default function AdminBannersPage() {
           </div>
         )}
       </div>
+      {/* Reusable Delete Confirmation Modal */}
+      <DeleteConfirmModal
+        isOpen={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+        title="Delete Hero Banner"
+        itemName={deleteTarget?.title}
+        message="Are you sure you want to delete this hero banner? It will be permanently removed from the storefront hero slider."
+        confirmText="Delete Banner"
+        isLoading={isDeleting}
+      />
     </div>
   );
 }

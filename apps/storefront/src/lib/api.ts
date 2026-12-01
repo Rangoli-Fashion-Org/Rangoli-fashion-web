@@ -32,6 +32,7 @@ const CACHEABLE_PUBLIC_ENDPOINTS = [
   '/categories',
   '/collections',
   '/homepage/sections',
+  '/reels',
   '/products/new-arrivals',
   '/products/best-sellers',
   '/settings/about-content',

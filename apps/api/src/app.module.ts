@@ -20,6 +20,7 @@ import { SettingsModule } from './modules/settings/settings.module';
 import { NewsletterModule } from './modules/newsletter/newsletter.module';
 import { UploadModule } from './modules/upload/upload.module';
 import { HealthModule } from './modules/health/health.module';
+import { ReelsModule } from './modules/reels/reels.module';
 
 @Module({
   imports: [
@@ -47,6 +48,7 @@ import { HealthModule } from './modules/health/health.module';
     SettingsModule,
     NewsletterModule,
     UploadModule,
+    ReelsModule,
   ],
 })
 export class AppModule {}

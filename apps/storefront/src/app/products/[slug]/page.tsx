@@ -534,7 +534,7 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
                 </div>
                 <p className="text-[11px] text-[#746D62] flex items-center space-x-1.5 pt-0.5">
                   <CheckCircle2 size={13} className="text-[#0B5940]" />
-                  <span>Inclusive of all taxes &amp; free shipping eligible</span>
+                  <span>Inclusive of all taxes &amp; Free Shipping</span>
                 </p>
               </div>
 
@@ -648,7 +648,7 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
                 <div className="flex flex-col items-center space-y-1">
                   <Truck size={16} className="text-[#003D2D]" />
                   <span className="font-semibold text-[#191714]">Free Delivery</span>
-                  <span>Above ₹1,999</span>
+                  <span>On All Orders</span>
                 </div>
                 <div className="flex flex-col items-center space-y-1 border-x border-[#E6D5BE]">
                   <RotateCcw size={16} className="text-[#003D2D]" />
@@ -772,7 +772,7 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Priya Sharma"
+                    placeholder="Enter your name"
                     value={reviewAuthor}
                     onChange={(e) => setReviewAuthor(e.target.value)}
                     className="w-full bg-[#FAF6F0] border border-[#E6D5BE] rounded-xl p-2.5 text-xs text-[#191714] focus:outline-none focus:border-[#003D2D]"

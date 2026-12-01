@@ -154,8 +154,6 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
         const newSubtotal = newItems.reduce((acc, it) => acc + it.lineTotal, 0);
         const newCount = newItems.reduce((acc, it) => acc + it.quantity, 0);
-        const freeShippingRemaining = Math.max(0, threshold - newSubtotal);
-        const shippingFee = newSubtotal >= threshold || newSubtotal === 0 ? 0 : 99;
 
         return {
           id: prev?.id || 'temp-cart',
@@ -163,10 +161,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
           itemCount: newCount,
           subtotal: newSubtotal,
           discountAmount: prev?.discountAmount || 0,
-          shippingFee,
-          freeShippingThreshold: threshold,
-          freeShippingRemaining,
-          total: Math.max(0, newSubtotal + shippingFee - (prev?.discountAmount || 0)),
+          shippingFee: 0,
+          freeShippingThreshold: 0,
+          freeShippingRemaining: 0,
+          total: Math.max(0, newSubtotal - (prev?.discountAmount || 0)),
           couponCode: prev?.couponCode || null,
         };
       });
@@ -220,8 +218,9 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
           items: newItems,
           itemCount: newCount,
           subtotal: newSubtotal,
-          freeShippingRemaining: Math.max(0, prev.freeShippingThreshold - newSubtotal),
-          total: newSubtotal,
+          freeShippingRemaining: 0,
+          shippingFee: 0,
+          total: Math.max(0, newSubtotal - (prev?.discountAmount || 0)),
         };
       });
       return;

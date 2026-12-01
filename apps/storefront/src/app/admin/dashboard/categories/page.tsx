@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { Plus, Edit2, Trash2, Upload, CheckCircle2 } from 'lucide-react';
 import { fetchAdminApi } from '@/lib/admin-api';
 import { ImageDropzone } from '@/components/admin/ImageDropzone';
+import { DeleteConfirmModal } from '@/components/admin/DeleteConfirmModal';
 
 export default function AdminCategoriesPage() {
   const [categories, setCategories] = useState<any[]>([]);
@@ -18,6 +19,8 @@ export default function AdminCategoriesPage() {
   const [description, setDescription] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [displayOrder, setDisplayOrder] = useState(0);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const loadCategories = async () => {
     setIsLoading(true);
@@ -72,10 +75,15 @@ export default function AdminCategoriesPage() {
     loadCategories();
   };
 
-  const handleDelete = async (id: string) => {
-    if (confirm('Delete this category?')) {
-      await fetchAdminApi(`/categories/${id}`, { method: 'DELETE' });
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setIsDeleting(true);
+    try {
+      await fetchAdminApi(`/categories/${deleteTarget.id}`, { method: 'DELETE' });
+      setDeleteTarget(null);
       loadCategories();
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -210,7 +218,7 @@ export default function AdminCategoriesPage() {
                       <Edit2 size={15} />
                     </button>
                     <button
-                      onClick={() => handleDelete(c.id)}
+                      onClick={() => setDeleteTarget({ id: c.id, title: c.name })}
                       className="p-1 text-red-600 hover:bg-red-50 rounded"
                       title="Delete Category"
                     >
@@ -228,6 +236,17 @@ export default function AdminCategoriesPage() {
           </div>
         )}
       </div>
+      {/* Reusable Delete Confirmation Modal */}
+      <DeleteConfirmModal
+        isOpen={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+        title="Delete Category"
+        itemName={deleteTarget?.title}
+        message="Are you sure you want to delete this category? Products assigned to it will need to be re-categorized."
+        confirmText="Delete Category"
+        isLoading={isDeleting}
+      />
     </div>
   );
 }

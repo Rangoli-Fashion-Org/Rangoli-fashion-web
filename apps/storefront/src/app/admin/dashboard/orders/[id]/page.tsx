@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowLeft, Truck, CheckCircle2, ShieldCheck, User, MapPin } from 'lucide-react';
+import { ArrowLeft, Truck, CheckCircle2, ShieldCheck, User, MapPin, RefreshCw } from 'lucide-react';
 import { fetchAdminApi } from '@/lib/admin-api';
 import { formatINR } from '@rangoli/validation';
 
@@ -16,7 +16,9 @@ export default function OrderDetailsPage({ params }: { params: { id: string } })
   const [trackingNumber, setTrackingNumber] = useState('');
   const [trackingCourier, setTrackingCourier] = useState('');
   const [isUpdating, setIsUpdating] = useState(false);
+  const [isSyncingPayment, setIsSyncingPayment] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
 
   const loadOrder = async () => {
     setIsLoading(true);
@@ -55,6 +57,29 @@ export default function OrderDetailsPage({ params }: { params: { id: string } })
     setIsUpdating(false);
   };
 
+  const handleSyncRazorpay = async () => {
+    setIsSyncingPayment(true);
+    setSuccessMsg('');
+    setErrorMsg('');
+    try {
+      const res = await fetchAdminApi<any>(`/payments/razorpay/sync/${params.id}`, {
+        method: 'POST',
+      });
+      if (res.success && res.data?.synced) {
+        setSuccessMsg(res.data.message || 'Payment synced with Razorpay and order confirmed!');
+        loadOrder();
+      } else if (res.success && !res.data?.synced) {
+        setErrorMsg(res.data?.message || 'No captured payment found in Razorpay for this order yet.');
+      } else {
+        setErrorMsg(res.message || 'Failed to sync payment with Razorpay');
+      }
+    } catch (err: any) {
+      setErrorMsg(err?.message || 'Failed to sync payment with Razorpay');
+    } finally {
+      setIsSyncingPayment(false);
+    }
+  };
+
   if (isLoading || !order) {
     return <div className="p-12 text-center text-xs">Loading order details...</div>;
   }
@@ -80,6 +105,12 @@ export default function OrderDetailsPage({ params }: { params: { id: string } })
       {successMsg && (
         <div className="p-4 bg-green-50 border border-green-200 rounded-lg text-xs text-green-700 font-medium">
           {successMsg}
+        </div>
+      )}
+
+      {errorMsg && (
+        <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800 font-medium">
+          {errorMsg}
         </div>
       )}
 
@@ -127,10 +158,6 @@ export default function OrderDetailsPage({ params }: { params: { id: string } })
                   <span>-{formatINR(order.discountAmount)}</span>
                 </div>
               )}
-              <div className="flex justify-between">
-                <span>Shipping Fee</span>
-                <span>{order.shippingFee === 0 ? 'FREE' : formatINR(order.shippingFee)}</span>
-              </div>
               <div className="flex justify-between text-sm font-bold text-[#191714] pt-2 border-t border-[#E8DFD0]">
                 <span>Total Amount</span>
                 <span>{formatINR(order.totalAmount)}</span>
@@ -241,7 +268,30 @@ export default function OrderDetailsPage({ params }: { params: { id: string } })
                   <span>{order.razorpayPaymentId}</span>
                 </div>
               )}
+              {order.razorpayOrderId && (
+                <div className="flex justify-between font-mono text-[11px]">
+                  <span className="text-[#746D62]">RZP Order ID:</span>
+                  <span>{order.razorpayOrderId}</span>
+                </div>
+              )}
             </div>
+
+            {order.paymentMethod === 'RAZORPAY' && order.paymentStatus !== 'PAID' && order.razorpayOrderId && (
+              <div className="pt-3 border-t border-[#E8DFD0]/70">
+                <button
+                  type="button"
+                  onClick={handleSyncRazorpay}
+                  disabled={isSyncingPayment}
+                  className="w-full py-2.5 px-3 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-lg font-semibold text-xs flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+                >
+                  <RefreshCw size={13} className={isSyncingPayment ? 'animate-spin' : ''} />
+                  <span>{isSyncingPayment ? 'Checking Razorpay...' : 'Verify / Sync with Razorpay'}</span>
+                </button>
+                <p className="text-[10px] text-[#746D62] mt-1.5 leading-snug">
+                  Checks Razorpay directly if the customer paid and exited before confirmation.
+                </p>
+              </div>
+            )}
           </div>
         </div>
       </div>

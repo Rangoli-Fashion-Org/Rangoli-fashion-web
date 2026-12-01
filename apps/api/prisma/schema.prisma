@@ -208,6 +208,7 @@ model Product {
   reviews            Review[]
   inventoryMovements InventoryMovement[]
   collectionProducts CollectionProduct[]
+  videoReels         VideoReel[]
 
   @@index([slug])
   @@index([sku])
@@ -646,4 +647,24 @@ model PasswordResetToken {
 
   @@index([tokenHash])
   @@index([userId])
+}
+
+model VideoReel {
+  id           String    @id @default(uuid())
+  title        String
+  videoUrl     String
+  videoType    String    @default("AUTO")
+  thumbnailUrl String?
+  badgeText    String?
+  viewCount    String?
+  displayOrder Int       @default(0)
+  isActive     Boolean   @default(true)
+  productId    String?
+  product      Product?  @relation(fields: [productId], references: [id], onDelete: SetNull)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([displayOrder])
+  @@index([isActive])
+  @@index([productId])
 }

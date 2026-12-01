@@ -20,6 +20,7 @@ import {
   MapPin,
   Truck,
   Settings,
+  Video,
 } from 'lucide-react';
 
 export const AdminSidebar: React.FC<{ isOpen: boolean; onClose: () => void }> = ({
@@ -46,6 +47,7 @@ export const AdminSidebar: React.FC<{ isOpen: boolean; onClose: () => void }> = 
       group: 'Storefront CMS',
       items: [
         { label: 'Hero Banners', href: '/admin/dashboard/banners', icon: <ImageIcon size={18} /> },
+        { label: 'Video Reels & Shorts', href: '/admin/dashboard/reels', icon: <Video size={18} /> },
         { label: 'Homepage Sections', href: '/admin/dashboard/homepage-cms', icon: <Sliders size={18} /> },
         { label: 'About Us', href: '/admin/dashboard/about-us', icon: <FileText size={18} /> },
         { label: 'Social Links', href: '/admin/dashboard/social-links', icon: <Share2 size={18} /> },
@@ -55,7 +57,6 @@ export const AdminSidebar: React.FC<{ isOpen: boolean; onClose: () => void }> = 
     {
       group: 'Administration & System',
       items: [
-        { label: 'Shipping Settings', href: '/admin/dashboard/shipping', icon: <Truck size={18} /> },
         { label: 'Store Settings', href: '/admin/dashboard/settings', icon: <Settings size={18} /> },
       ],
     },

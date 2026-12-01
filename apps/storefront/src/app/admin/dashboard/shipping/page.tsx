@@ -1,12 +1,10 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Truck, Save } from 'lucide-react';
+import { Truck, Save, CheckCircle } from 'lucide-react';
 import { fetchAdminApi } from '@/lib/admin-api';
 
 export default function AdminShippingPage() {
-  const [threshold, setThreshold] = useState('1999');
-  const [shippingFee, setShippingFee] = useState('99');
   const [estimatedDays, setEstimatedDays] = useState('3-5 business days');
   const [isSaving, setIsSaving] = useState(false);
   const [statusMsg, setStatusMsg] = useState('');
@@ -14,8 +12,7 @@ export default function AdminShippingPage() {
   useEffect(() => {
     fetchAdminApi<Record<string, string>>('/settings/admin/all').then((res) => {
       if (res.success && res.data) {
-        if (res.data.free_shipping_threshold) setThreshold(res.data.free_shipping_threshold);
-        if (res.data.standard_shipping_fee) setShippingFee(res.data.standard_shipping_fee);
+        if (res.data.estimated_delivery_days) setEstimatedDays(res.data.estimated_delivery_days);
       }
     });
   }, []);
@@ -28,15 +25,19 @@ export default function AdminShippingPage() {
     await Promise.all([
       fetchAdminApi('/settings/admin/key/free_shipping_threshold', {
         method: 'PUT',
-        body: JSON.stringify({ value: threshold, group: 'SHIPPING' }),
+        body: JSON.stringify({ value: '0', group: 'SHIPPING' }),
       }),
       fetchAdminApi('/settings/admin/key/standard_shipping_fee', {
         method: 'PUT',
-        body: JSON.stringify({ value: shippingFee, group: 'SHIPPING' }),
+        body: JSON.stringify({ value: '0', group: 'SHIPPING' }),
+      }),
+      fetchAdminApi('/settings/admin/key/estimated_delivery_days', {
+        method: 'PUT',
+        body: JSON.stringify({ value: estimatedDays, group: 'SHIPPING' }),
       }),
     ]);
 
-    setStatusMsg('Shipping thresholds updated successfully');
+    setStatusMsg('Shipping settings updated successfully');
     setIsSaving(false);
   };
 
@@ -44,7 +45,7 @@ export default function AdminShippingPage() {
     <div className="max-w-3xl mx-auto space-y-6">
       <div>
         <h1 className="font-serif text-2xl font-semibold text-[#191714]">Shipping Configuration</h1>
-        <p className="text-xs text-[#746D62] mt-0.5">Control free delivery thresholds and standard flat shipping fees</p>
+        <p className="text-xs text-[#746D62] mt-0.5">Manage storewide delivery policies and standard fulfillment timeline</p>
       </div>
 
       {statusMsg && (
@@ -53,30 +54,14 @@ export default function AdminShippingPage() {
         </div>
       )}
 
-      <form onSubmit={handleSave} className="bg-white p-6 sm:p-8 rounded-xl border border-[#E8DFD0] shadow-xs space-y-4 text-xs">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <form onSubmit={handleSave} className="bg-white p-6 sm:p-8 rounded-xl border border-[#E8DFD0] shadow-xs space-y-5 text-xs">
+        <div className="bg-[#FAF6F0] p-4 rounded-lg border border-[#E8DFD0] flex items-start space-x-3">
+          <CheckCircle className="w-5 h-5 text-[#003D2D] shrink-0 mt-0.5" />
           <div>
-            <label className="block text-[#746D62] mb-1 font-medium">Free Shipping Minimum Cart Value (₹)</label>
-            <input
-              type="number"
-              required
-              value={threshold}
-              onChange={(e) => setThreshold(e.target.value)}
-              className="w-full border border-[#E8DFD0] rounded-md p-2.5 font-bold text-sm text-[#003D2D]"
-            />
-            <p className="text-[10px] text-[#746D62] mt-1">Orders at or above this value get automatic free shipping.</p>
-          </div>
-
-          <div>
-            <label className="block text-[#746D62] mb-1 font-medium">Standard Shipping Fee (₹)</label>
-            <input
-              type="number"
-              required
-              value={shippingFee}
-              onChange={(e) => setShippingFee(e.target.value)}
-              className="w-full border border-[#E8DFD0] rounded-md p-2.5 font-bold text-sm text-[#191714]"
-            />
-            <p className="text-[10px] text-[#746D62] mt-1">Applied to carts below the free shipping threshold.</p>
+            <p className="font-semibold text-sm text-[#003D2D]">Complimentary Free Shipping Active</p>
+            <p className="text-xs text-[#746D62] mt-1">
+              Storewide free shipping is active across all orders. No shipping charges are levied on customers during cart or checkout.
+            </p>
           </div>
         </div>
 
@@ -86,18 +71,19 @@ export default function AdminShippingPage() {
             type="text"
             value={estimatedDays}
             onChange={(e) => setEstimatedDays(e.target.value)}
+            placeholder="e.g. 3-5 business days"
             className="w-full border border-[#E8DFD0] rounded-md p-2.5 text-[#191714]"
           />
         </div>
 
-        <div className="pt-4 flex justify-end">
+        <div className="pt-2 flex justify-end">
           <button
             type="submit"
             disabled={isSaving}
             className="inline-flex items-center space-x-2 px-8 py-3 bg-[#003D2D] hover:bg-[#0B5940] text-[#FFF8ED] rounded-lg font-semibold uppercase tracking-wider shadow-sm disabled:opacity-50"
           >
             <Save size={15} />
-            <span>{isSaving ? 'Saving...' : 'Save Shipping Rules'}</span>
+            <span>{isSaving ? 'Saving...' : 'Save Settings'}</span>
           </button>
         </div>
       </form>

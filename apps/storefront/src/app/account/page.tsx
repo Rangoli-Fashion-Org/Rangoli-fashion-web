@@ -28,6 +28,7 @@ import { useWishlist } from '../../context/WishlistContext';
 import { ProductCard } from '../../components/product/ProductCard';
 import { fetchApi } from '../../lib/api';
 import { formatINR } from '@rangoli/validation';
+import { DeleteConfirmModal } from '@/components/admin/DeleteConfirmModal';
 
 const INDIAN_STATES = [
   'Andhra Pradesh',
@@ -80,6 +81,8 @@ export default function AccountDashboardPage() {
   const [addressError, setAddressError] = useState('');
   const [addressSuccess, setAddressSuccess] = useState('');
   const [isSavingAddress, setIsSavingAddress] = useState(false);
+  const [deleteAddressTarget, setDeleteAddressTarget] = useState<{ id: string; label: string } | null>(null);
+  const [isDeletingAddress, setIsDeletingAddress] = useState(false);
 
   // Profile Edit State
   const [profileName, setProfileName] = useState('');
@@ -230,13 +233,19 @@ export default function AccountDashboardPage() {
     }
   };
 
-  const handleDeleteAddress = async (id: string) => {
-    if (!confirm('Are you sure you want to remove this delivery address?')) return;
-    const res = await fetchApi(`/users/addresses/${id}`, { method: 'DELETE' });
-    if (res.success) {
-      setAddresses((prev) => prev.filter((a) => a.id !== id));
-      setAddressSuccess('Address removed.');
-      setTimeout(() => setAddressSuccess(''), 3000);
+  const confirmDeleteAddress = async () => {
+    if (!deleteAddressTarget) return;
+    setIsDeletingAddress(true);
+    try {
+      const res = await fetchApi(`/users/addresses/${deleteAddressTarget.id}`, { method: 'DELETE' });
+      if (res.success) {
+        setAddresses((prev) => prev.filter((a) => a.id !== deleteAddressTarget.id));
+        setAddressSuccess('Address removed.');
+        setTimeout(() => setAddressSuccess(''), 3000);
+        setDeleteAddressTarget(null);
+      }
+    } finally {
+      setIsDeletingAddress(false);
     }
   };
 
@@ -865,7 +874,7 @@ export default function AccountDashboardPage() {
                               <Edit2 size={14} />
                             </button>
                             <button
-                              onClick={() => handleDeleteAddress(addr.id)}
+                              onClick={() => setDeleteAddressTarget({ id: addr.id, label: `${addr.fullName || 'Address'} (${addr.city})` })}
                               className="p-1.5 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                               title="Delete address"
                             >
@@ -1077,6 +1086,17 @@ export default function AccountDashboardPage() {
         </div>
 
       </div>
+      {/* Delete Address Confirmation Modal */}
+      <DeleteConfirmModal
+        isOpen={!!deleteAddressTarget}
+        onClose={() => setDeleteAddressTarget(null)}
+        onConfirm={confirmDeleteAddress}
+        title="Remove Saved Address"
+        itemName={deleteAddressTarget?.label}
+        message="Are you sure you want to remove this delivery address? You will not be able to select it during quick checkout."
+        confirmText="Remove Address"
+        isLoading={isDeletingAddress}
+      />
     </div>
   );
 }

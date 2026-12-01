@@ -3,6 +3,7 @@ import { HeroBanner } from '../components/home/HeroBanner';
 import { ShoppingBenefits } from '../components/home/ShoppingBenefits';
 import { CategoriesSection } from '../components/home/CategoriesSection';
 import { FestiveBanner } from '../components/home/FestiveBanner';
+import { VideoReelsSection } from '../components/home/VideoReelsSection';
 import { NewArrivals } from '../components/home/NewArrivals';
 import { WhyChooseRangoli, RangoliHallmark } from '../components/home/BrandBenefits';
 import { BestSellers } from '../components/home/BestSellers';
@@ -37,7 +38,10 @@ export default function HomePage() {
         {/* 4. Festive Elegance Promotional Banner */}
         <FestiveBanner />
 
-        {/* 5. New Arrivals Product Showcase */}
+        {/* 5. Trending Video Reels Showcase (Before New Arrivals) */}
+        <VideoReelsSection />
+
+        {/* 6. New Arrivals Product Showcase */}
         <NewArrivals />
 
         {/* 6. Why Choose Rangoli */}

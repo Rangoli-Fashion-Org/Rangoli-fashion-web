@@ -25,6 +25,7 @@ import {
   ShieldAlert,
   BarChart3,
   Award,
+  Video,
 } from 'lucide-react';
 
 export const AdminSidebar: React.FC<{ isOpen: boolean; onClose: () => void }> = ({
@@ -53,6 +54,7 @@ export const AdminSidebar: React.FC<{ isOpen: boolean; onClose: () => void }> = 
       group: 'Storefront CMS',
       items: [
         { label: 'Hero Banners', href: '/dashboard/banners', icon: <ImageIcon size={18} /> },
+        { label: 'Video Reels & Shorts', href: '/dashboard/reels', icon: <Video size={18} /> },
         { label: 'Homepage Sections', href: '/dashboard/homepage-cms', icon: <Sliders size={18} /> },
         { label: 'About Us', href: '/dashboard/about-us', icon: <FileText size={18} /> },
         { label: 'Social Links', href: '/dashboard/social-links', icon: <Share2 size={18} /> },
@@ -63,7 +65,6 @@ export const AdminSidebar: React.FC<{ isOpen: boolean; onClose: () => void }> = 
     {
       group: 'Administration & System',
       items: [
-        { label: 'Shipping Settings', href: '/dashboard/shipping', icon: <Truck size={18} /> },
         { label: 'Store Settings', href: '/dashboard/settings', icon: <Settings size={18} /> },
         { label: 'Admin Users', href: '/dashboard/users', icon: <ShieldAlert size={18} /> },
         { label: 'Reports & Analytics', href: '/dashboard/reports', icon: <BarChart3 size={18} /> },
