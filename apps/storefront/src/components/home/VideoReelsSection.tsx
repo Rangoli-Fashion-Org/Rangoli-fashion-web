@@ -189,7 +189,11 @@ const ReelCard: React.FC<{
       {isDirectVideo ? (
         <video
           ref={videoRef}
-          src={reel.videoUrl}
+          src={
+            !reel.thumbnailUrl && !reel.videoUrl.includes('#')
+              ? `${reel.videoUrl}#t=0.001`
+              : reel.videoUrl
+          }
           poster={reel.thumbnailUrl || undefined}
           muted
           loop
@@ -424,10 +428,10 @@ export const VideoReelsSection: React.FC = () => {
               aria-label="Close modal overlay"
             />
 
-            {/* Global Top-Right Screen Close Button */}
+            {/* Global Top-Right Screen Close Button (Desktop only; mobile uses the in-card close button) */}
             <button
               onClick={() => setSelectedIndex(null)}
-              className="absolute top-4 right-4 sm:top-6 sm:right-6 z-30 w-11 h-11 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center transition-all duration-200 border border-white/20 shadow-2xl backdrop-blur-md"
+              className="hidden sm:flex absolute top-6 right-6 z-30 w-11 h-11 rounded-full bg-white/15 hover:bg-white/30 text-white items-center justify-center transition-all duration-200 border border-white/20 shadow-2xl backdrop-blur-md"
               aria-label="Close video"
             >
               <X size={22} />
