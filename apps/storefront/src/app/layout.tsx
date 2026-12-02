@@ -22,14 +22,17 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: 'Rangoli Fashions | Premium Indian Ethnic Wear & Kurti Sets',
+  metadataBase: new URL('https://rangolifashions.in'),
+  title: 'Rangoli Fashions | Kurti Sets, Co-ord Sets & Ethnic Wear Since 2013',
   description:
-    'Discover thoughtfully crafted Indian ethnic fashion. Explore our exquisite collection of premium kurti sets, cotton co-ords, festive wear, and modern ethnic silhouettes.',
-  keywords: 'Rangoli Fashions, Kurti Sets, Indian Ethnic Wear, Cotton Co-ord Sets, Festive Kurtis, Designer Indian Wear',
+    'Discover stylish, comfortable, and affordable Indian ethnic fashion from Rangoli Fashions (Since 2013, Kakkattil, Kozhikode). Shop Kurti Sets, Cotton Co-ord Sets, Tops & Kurtis across India.',
+  keywords:
+    'Rangoli Fashions, Kakkattil, Kozhikode, Kurti Sets, Cotton Kurti Sets, Co-ord Sets, Tops & Kurtis, Indian Ethnic Wear, Women Ethnic Fashion Kerala',
   openGraph: {
-    title: 'Rangoli Fashions | Premium Indian Ethnic Wear',
-    description: 'Style for Every Occasion. Discover elegant and comfortable styles for everyday and special moments.',
-    url: 'https://rangolifashions.com',
+    title: 'Rangoli Fashions | Quality Ethnic Fashion Since 2013',
+    description:
+      'Everyday Elegance & Effortless Style. Shop Premium Kurti Sets, Cotton Kurti Sets, Co-ord Sets, and Tops & Kurtis with Pan-India delivery.',
+    url: 'https://rangolifashions.in',
     siteName: 'Rangoli Fashions',
     locale: 'en_IN',
     type: 'website',

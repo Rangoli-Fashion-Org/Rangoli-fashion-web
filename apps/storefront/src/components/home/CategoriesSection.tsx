@@ -131,7 +131,7 @@ export const CategoriesSection: React.FC = () => {
               {/* Outer Warm Arch Niche / Royal Halo */}
               <div className="p-1 sm:p-2 bg-[#F3E6D6] rounded-t-[64px] sm:rounded-t-[96px] md:rounded-t-[116px] rounded-b-xl sm:rounded-b-3xl shadow-xs border border-[#E6D5BE]">
                 {/* Inner Arched Card */}
-                <div className="relative aspect-[3/4.5] sm:aspect-[3/4.6] w-full rounded-t-[58px] sm:rounded-t-[90px] md:rounded-t-[110px] rounded-b-lg sm:rounded-b-2xl overflow-hidden bg-[#002D21]">
+                <div className="relative aspect-[3/4.5] sm:aspect-[3/4.6] w-full rounded-t-[58px] sm:rounded-t-[90px] md:rounded-t-[110px] rounded-b-lg sm:rounded-b-2xl overflow-hidden bg-[#FAF6F0]">
                   {/* Category Image */}
                   {category.imageUrl ? (
                     <Image
@@ -143,18 +143,18 @@ export const CategoriesSection: React.FC = () => {
                       className="object-cover object-top"
                     />
                   ) : (
-                    <div className="w-full h-full bg-gradient-to-b from-[#003D2D] to-[#002018] flex flex-col items-center justify-center p-4 sm:p-6 text-center">
+                    <div className="w-full h-full bg-gradient-to-b from-[#FAF6F0] to-[#F3E6D6] flex flex-col items-center justify-center p-4 sm:p-6 text-center">
                       <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full border border-[#C9A34A]/50 flex items-center justify-center mb-2 sm:mb-3 shrink-0">
-                        <span className="font-serif text-[#C9A34A] text-base sm:text-lg font-bold">RF</span>
+                        <span className="font-serif text-[#003D2D] text-base sm:text-lg font-bold">RF</span>
                       </div>
-                      <span className="text-white/60 text-[10px] sm:text-[11px] uppercase tracking-widest font-semibold">
+                      <span className="text-[#746D62] text-[10px] sm:text-[11px] uppercase tracking-widest font-semibold">
                         {category.name}
                       </span>
                     </div>
                   )}
 
-                  {/* Bottom Gradient Overlay for optimal text contrast */}
-                  <div className="absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-[#0a1b14] via-[#0a1b14]/75 to-transparent pointer-events-none group-hover:from-[#05130e] transition-colors duration-300" />
+                  {/* Subtle Neutral Bottom Scrim for Text Contrast without tinting outfit colors */}
+                  <div className="absolute inset-x-0 bottom-0 h-[42%] bg-gradient-to-t from-black/65 via-black/25 to-transparent pointer-events-none transition-opacity duration-300" />
 
                   {/* Centered Category Title & Luxury Floating Pill/Arrow */}
                   <div className="absolute bottom-0 inset-x-0 px-2 sm:px-3 pb-3 sm:pb-4 pt-6 z-10 flex flex-col items-center justify-end text-center">

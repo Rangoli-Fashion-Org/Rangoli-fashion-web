@@ -21,6 +21,7 @@ import {
   Share2,
   Clock,
   ArrowRight,
+  MessageCircle,
 } from 'lucide-react';
 import { useCart } from '../../../context/CartContext';
 import { useWishlist } from '../../../context/WishlistContext';
@@ -68,6 +69,19 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
   const [reviewSubmitted, setReviewSubmitted] = useState(false);
   const [isSubmittingReview, setIsSubmittingReview] = useState(false);
   const [reviewError, setReviewError] = useState<string | null>(null);
+  const [whatsappNumber, setWhatsappNumber] = useState<string>('');
+
+  useEffect(() => {
+    fetchApi<any>('/settings/contact-info').then((res) => {
+      if (res.success && res.data) {
+        const raw = res.data.whatsapp || res.data.phone || '';
+        const digits = raw.replace(/\D/g, '');
+        if (digits) {
+          setWhatsappNumber(digits.length === 10 ? `91${digits}` : digits);
+        }
+      }
+    });
+  }, []);
 
   useEffect(() => {
     setIsLoading(true);
@@ -534,7 +548,7 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
                 </div>
                 <p className="text-[11px] text-[#746D62] flex items-center space-x-1.5 pt-0.5">
                   <CheckCircle2 size={13} className="text-[#0B5940]" />
-                  <span>Inclusive of all taxes &amp; Free Shipping</span>
+                  <span>Inclusive of all taxes • Pan-India Delivery</span>
                 </p>
               </div>
 
@@ -630,6 +644,21 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
                 </button>
               </div>
 
+              {/* Order via WhatsApp */}
+              {whatsappNumber && (
+                <a
+                  href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
+                    `Hi Rangoli Fashions, I would like to order "${product.name}"${selectedSize ? ` (Size: ${selectedSize})` : ''} - ${typeof window !== 'undefined' ? window.location.href : `https://rangolifashions.in/products/${product.slug}`}`
+                  )}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-full py-3 px-5 rounded-xl border border-[#25D366]/40 bg-[#25D366]/10 hover:bg-[#25D366]/20 text-[#003D2D] font-semibold text-xs tracking-wider uppercase transition-all duration-200 flex items-center justify-center space-x-2"
+                >
+                  <MessageCircle size={15} className="text-[#1EBE5D]" />
+                  <span>Order via WhatsApp</span>
+                </a>
+              )}
+
               {/* Added Toast */}
               {addedToast && (
                 <div className="p-3 bg-[#003D2D] text-[#FFF8ED] rounded-xl text-xs flex items-center justify-between shadow-lg animate-in fade-in slide-in-from-top-2">
@@ -647,8 +676,8 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
               <div className="grid grid-cols-3 gap-2 p-3.5 rounded-2xl bg-[#FAF6F0] border border-[#E6D5BE] text-center text-[10px] sm:text-[11px] text-[#746D62]">
                 <div className="flex flex-col items-center space-y-1">
                   <Truck size={16} className="text-[#003D2D]" />
-                  <span className="font-semibold text-[#191714]">Free Delivery</span>
-                  <span>On All Orders</span>
+                  <span className="font-semibold text-[#191714]">Pan-India Delivery</span>
+                  <span>Quick Dispatch</span>
                 </div>
                 <div className="flex flex-col items-center space-y-1 border-x border-[#E6D5BE]">
                   <RotateCcw size={16} className="text-[#003D2D]" />
@@ -657,8 +686,8 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
                 </div>
                 <div className="flex flex-col items-center space-y-1">
                   <ShieldCheck size={16} className="text-[#003D2D]" />
-                  <span className="font-semibold text-[#191714]">100% Authentic</span>
-                  <span>Handcrafted Fabric</span>
+                  <span className="font-semibold text-[#191714]">Quality Assured</span>
+                  <span>Since 2013</span>
                 </div>
               </div>
             </div>

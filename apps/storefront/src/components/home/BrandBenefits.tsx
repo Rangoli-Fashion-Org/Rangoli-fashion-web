@@ -35,7 +35,7 @@ const defaultWhyChoosePillars = [
   },
   {
     title: 'Trusted Quality',
-    subtitle: 'Loved by thousands across India.',
+    subtitle: 'Serving customers with care since 2013.',
   },
 ];
 
@@ -85,7 +85,7 @@ export const WhyChooseRangoli: React.FC = () => {
   return (
     <section className="py-6 sm:py-8 md:py-10 bg-gradient-to-b from-[#F6ECE0] to-[#FAF3E7]">
       <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
-        <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-gradient-to-r from-[#002219] via-[#003527] to-[#002219] border border-[#C9A34A]/50 shadow-xl px-4 py-7 sm:px-12 sm:py-10">
+        <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-gradient-to-r from-[#435746] via-[#545E45] to-[#646141] border border-[#C9A34A]/50 shadow-xl px-4 py-7 sm:px-12 sm:py-10">
           {whyChooseImageUrl && (
             <>
               <Image
@@ -113,7 +113,7 @@ export const WhyChooseRangoli: React.FC = () => {
                     idx !== 0 ? 'lg:pl-6' : ''
                   }`}
                 >
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#004231]/90 backdrop-blur-xs border border-[#C9A34A]/40 flex items-center justify-center mb-2 sm:mb-3 shadow-inner shrink-0 [&>svg]:w-5 [&>svg]:h-5 sm:[&>svg]:w-6 sm:[&>svg]:h-6">
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#3A4D3D]/80 backdrop-blur-xs border border-[#C9A34A]/50 flex items-center justify-center mb-2 sm:mb-3 shadow-inner shrink-0 [&>svg]:w-5 [&>svg]:h-5 sm:[&>svg]:w-6 sm:[&>svg]:h-6">
                     {pillarIcons[idx]}
                   </div>
                   <h3 className="font-serif text-[13px] sm:text-base font-semibold text-[#FFF8ED] mb-1 leading-snug">

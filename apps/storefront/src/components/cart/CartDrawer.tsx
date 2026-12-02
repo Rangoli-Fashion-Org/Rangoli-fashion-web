@@ -220,8 +220,37 @@ export const CartDrawer: React.FC = () => {
               )}
               {couponError && <p className="text-xs text-red-500">{couponError}</p>}
 
+              {/* Free Shipping Progress Bar */}
+              {cart.freeShippingThreshold > 0 && (
+                <div className="bg-white border border-[#E8DFD0] rounded-lg p-3 space-y-1.5">
+                  <div className="flex items-center justify-between text-[11px] font-medium">
+                    {cart.freeShippingRemaining > 0 ? (
+                      <span className="text-[#191714]">
+                        Add <strong className="text-[#003D2D]">{formatINR(cart.freeShippingRemaining)}</strong> more for{' '}
+                        <strong className="text-[#003D2D]">FREE Shipping</strong>
+                      </span>
+                    ) : (
+                      <span className="text-emerald-700 font-semibold">
+                        ✓ You&apos;ve unlocked FREE Shipping!
+                      </span>
+                    )}
+                    <span className="text-[#746D62]">
+                      {Math.min(100, Math.round((cart.subtotal / cart.freeShippingThreshold) * 100))}%
+                    </span>
+                  </div>
+                  <div className="w-full h-1.5 bg-[#E8DFD0]/70 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-[#003D2D] transition-all duration-300 rounded-full"
+                      style={{
+                        width: `${Math.min(100, Math.round((cart.subtotal / cart.freeShippingThreshold) * 100))}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
+
               {/* Summary Calculations */}
-              <div className="space-y-1.5 text-xs text-[#746D62] pt-2">
+              <div className="space-y-1.5 text-xs text-[#746D62] pt-1">
                 <div className="flex justify-between">
                   <span>Subtotal</span>
                   <span className="text-[#191714] font-medium">{formatINR(cart.subtotal)}</span>
@@ -232,6 +261,14 @@ export const CartDrawer: React.FC = () => {
                     <span>-{formatINR(cart.discountAmount)}</span>
                   </div>
                 )}
+                <div className="flex justify-between">
+                  <span>Shipping</span>
+                  {cart.shippingFee > 0 ? (
+                    <span className="text-[#191714] font-medium">{formatINR(cart.shippingFee)}</span>
+                  ) : (
+                    <span className="text-emerald-700 font-semibold">FREE</span>
+                  )}
+                </div>
                 <div className="flex justify-between text-sm font-bold text-[#191714] pt-2 border-t border-[#E8DFD0]">
                   <span>Total</span>
                   <span>{formatINR(cart.total)}</span>
