@@ -1,7 +1,21 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Mail, Phone, MapPin, Clock, MessageSquare, Send } from 'lucide-react';
+import { fetchApi } from '../../lib/api';
+
+interface ContactInfo {
+  storeName?: string;
+  email?: string;
+  phone?: string;
+  whatsapp?: string;
+  address?: string;
+  city?: string;
+  state?: string;
+  country?: string;
+  postalCode?: string;
+  businessHours?: string;
+}
 
 export default function ContactPage() {
   const [name, setName] = useState('');
@@ -9,6 +23,31 @@ export default function ContactPage() {
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
   const [sent, setSent] = useState(false);
+  const [contact, setContact] = useState<ContactInfo | null>(null);
+
+  useEffect(() => {
+    fetchApi<ContactInfo>('/settings/contact-info').then((res) => {
+      if (res.success && res.data) {
+        setContact(res.data);
+      }
+    });
+  }, []);
+
+  const formattedAddress = contact
+    ? [contact.address, contact.city, contact.state, contact.postalCode, contact.country || 'India']
+        .filter(Boolean)
+        .join(', ')
+    : 'Kakkattil, Kozhikode, Kerala, 673507, India';
+
+  const displayPhone = contact?.phone || '+91 9526665005';
+  const displayWhatsapp = contact?.whatsapp || displayPhone;
+  const displayEmail = contact?.email || 'Rangolifashions.in@gmail.com';
+  const displayHours = contact?.businessHours || 'Mon - Sat: 10:00 AM - 8:00 PM IST';
+
+  const whatsappDigits = displayWhatsapp.replace(/\D/g, '');
+  const whatsappHref = whatsappDigits
+    ? `https://wa.me/${whatsappDigits.length === 10 ? `91${whatsappDigits}` : whatsappDigits}`
+    : '';
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,10 +77,8 @@ export default function ContactPage() {
                 <MapPin size={20} />
               </div>
               <div className="text-xs space-y-1">
-                <h3 className="font-serif text-sm font-semibold text-[#191714]">Boutique &amp; Store Address</h3>
-                <p className="text-[#746D62] leading-relaxed">
-                  42, Silk Heritage Lane, Fashion District, Jaipur, Rajasthan, 302001, India
-                </p>
+                <h3 className="font-serif text-sm font-semibold text-[#191714]">Store Address</h3>
+                <p className="text-[#746D62] leading-relaxed">{formattedAddress}</p>
               </div>
             </div>
 
@@ -51,8 +88,23 @@ export default function ContactPage() {
               </div>
               <div className="text-xs space-y-1">
                 <h3 className="font-serif text-sm font-semibold text-[#191714]">Phone &amp; WhatsApp Support</h3>
-                <p className="text-[#746D62]">+91 98765 43210</p>
-                <p className="text-[#746D62] text-[11px]">Instant WhatsApp support for orders and styling assistance</p>
+                <p className="text-[#746D62]">
+                  <a href={`tel:${displayPhone.replace(/\s+/g, '')}`} className="hover:text-[#003D2D] transition-colors">
+                    {displayPhone}
+                  </a>
+                </p>
+                {whatsappHref && (
+                  <p className="text-[#746D62] text-[11px]">
+                    <a
+                      href={whatsappHref}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-[#003D2D] font-medium hover:underline"
+                    >
+                      Chat on WhatsApp ({displayWhatsapp}) →
+                    </a>
+                  </p>
+                )}
               </div>
             </div>
 
@@ -61,8 +113,12 @@ export default function ContactPage() {
                 <Mail size={20} />
               </div>
               <div className="text-xs space-y-1">
-                <h3 className="font-serif text-sm font-semibold text-[#191714]">Email Concierge</h3>
-                <p className="text-[#746D62]">support@rangolifashions.com</p>
+                <h3 className="font-serif text-sm font-semibold text-[#191714]">Email Support</h3>
+                <p className="text-[#746D62]">
+                  <a href={`mailto:${displayEmail}`} className="hover:text-[#003D2D] transition-colors">
+                    {displayEmail}
+                  </a>
+                </p>
                 <p className="text-[#746D62] text-[11px]">We respond to all inquiries within 24 hours</p>
               </div>
             </div>
@@ -73,8 +129,7 @@ export default function ContactPage() {
               </div>
               <div className="text-xs space-y-1">
                 <h3 className="font-serif text-sm font-semibold text-[#191714]">Business Hours</h3>
-                <p className="text-[#746D62]">Monday – Saturday: 10:00 AM – 8:00 PM IST</p>
-                <p className="text-[#746D62]">Sunday: 11:00 AM – 6:00 PM IST</p>
+                <p className="text-[#746D62]">{displayHours}</p>
               </div>
             </div>
           </div>
