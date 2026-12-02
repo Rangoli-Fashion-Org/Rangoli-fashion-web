@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   ChevronDown,
 } from 'lucide-react';
+import { fetchApi } from '../../lib/api';
 
 /**
  * Footer link column.
@@ -53,7 +54,44 @@ const FooterColumn: React.FC<{
 
 export const Footer: React.FC = () => {
   const [openSection, setOpenSection] = useState<string | null>(null);
+  const [socialLinks, setSocialLinks] = useState<Record<string, string>>({});
+  const [whatsappUrl, setWhatsappUrl] = useState<string>('');
+  const [storeLocation, setStoreLocation] = useState<string>('Kakkattil, Kozhikode, Kerala');
+
   const toggle = (key: string) => setOpenSection((prev) => (prev === key ? null : key));
+
+  useEffect(() => {
+    fetchApi<any[]>('/settings/social-links').then((res) => {
+      if (res.success && Array.isArray(res.data)) {
+        const map: Record<string, string> = {};
+        for (const item of res.data) {
+          if (item.platform && item.url) {
+            map[item.platform.toLowerCase()] = item.url;
+          }
+        }
+        setSocialLinks(map);
+      }
+    });
+
+    fetchApi<any>('/settings/contact-info').then((res) => {
+      if (res.success && res.data) {
+        const rawWhatsapp = res.data.whatsapp || res.data.phone || '';
+        const digits = rawWhatsapp.replace(/\D/g, '');
+        if (digits) {
+          const formatted = digits.length === 10 ? `91${digits}` : digits;
+          setWhatsappUrl(`https://wa.me/${formatted}`);
+        }
+        if (res.data.city && res.data.state) {
+          setStoreLocation(`${res.data.city}, ${res.data.state}`);
+        }
+      }
+    });
+  }, []);
+
+  const instagramHref = socialLinks.instagram || 'https://instagram.com';
+  const facebookHref = socialLinks.facebook || 'https://facebook.com';
+  const youtubeHref = socialLinks.youtube || 'https://youtube.com';
+  const whatsappHref = socialLinks.whatsapp || whatsappUrl;
 
   return (
     <footer className="bg-[#00271D] text-[#F5EBDD] border-t border-[#0B5940]">
@@ -74,12 +112,12 @@ export const Footer: React.FC = () => {
             </Link>
 
             <p className="text-xs sm:text-sm text-[#F5EBDD]/80 leading-relaxed max-w-sm font-light">
-              A luxury ethnic fashion house dedicated to preserving classical Indian textiles, royal zari embroidery, and pure breathable silhouettes for modern celebrations.
+              Quality fabrics, contemporary ethnic designs, and affordable fashion since 2013 — proudly serving you from {storeLocation}.
             </p>
 
             <div className="flex items-center space-x-3 pt-2">
               <a
-                href="https://instagram.com"
+                href={instagramHref}
                 target="_blank"
                 rel="noreferrer"
                 className="w-9 h-9 rounded-full bg-[#003D2D] border border-[#0B5940] flex items-center justify-center text-[#C9A34A] hover:bg-[#C9A34A] hover:text-[#002D21] transition-all hover:scale-105 shadow-xs"
@@ -88,7 +126,7 @@ export const Footer: React.FC = () => {
                 <Instagram size={16} />
               </a>
               <a
-                href="https://facebook.com"
+                href={facebookHref}
                 target="_blank"
                 rel="noreferrer"
                 className="w-9 h-9 rounded-full bg-[#003D2D] border border-[#0B5940] flex items-center justify-center text-[#C9A34A] hover:bg-[#C9A34A] hover:text-[#002D21] transition-all hover:scale-105 shadow-xs"
@@ -97,7 +135,7 @@ export const Footer: React.FC = () => {
                 <Facebook size={16} />
               </a>
               <a
-                href="https://youtube.com"
+                href={youtubeHref}
                 target="_blank"
                 rel="noreferrer"
                 className="w-9 h-9 rounded-full bg-[#003D2D] border border-[#0B5940] flex items-center justify-center text-[#C9A34A] hover:bg-[#C9A34A] hover:text-[#002D21] transition-all hover:scale-105 shadow-xs"
@@ -105,15 +143,17 @@ export const Footer: React.FC = () => {
               >
                 <Youtube size={16} />
               </a>
-              <a
-                href="https://wa.me/919876543210"
-                target="_blank"
-                rel="noreferrer"
-                className="w-9 h-9 rounded-full bg-[#003D2D] border border-[#0B5940] flex items-center justify-center text-[#C9A34A] hover:bg-[#C9A34A] hover:text-[#002D21] transition-all hover:scale-105 shadow-xs"
-                aria-label="WhatsApp Concierge"
-              >
-                <Phone size={16} />
-              </a>
+              {whatsappHref && (
+                <a
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-9 h-9 rounded-full bg-[#003D2D] border border-[#0B5940] flex items-center justify-center text-[#C9A34A] hover:bg-[#C9A34A] hover:text-[#002D21] transition-all hover:scale-105 shadow-xs"
+                  aria-label="WhatsApp Support"
+                >
+                  <Phone size={16} />
+                </a>
+              )}
             </div>
           </div>
 
@@ -124,16 +164,16 @@ export const Footer: React.FC = () => {
                 <Link href="/shop?filter=new_arrivals" className="hover:text-[#E5C158] transition-colors">New Arrivals</Link>
               </li>
               <li>
-                <Link href="/shop?category=premium-kurti-set" className="hover:text-[#E5C158] transition-colors">Premium Kurti Set</Link>
+                <Link href="/shop?category=premium-kurti-set" className="hover:text-[#E5C158] transition-colors">Premium Kurti Sets</Link>
               </li>
               <li>
-                <Link href="/shop?category=cotton-kurti-set" className="hover:text-[#E5C158] transition-colors">Cotton Kurti Set</Link>
+                <Link href="/shop?category=cotton-kurti-set" className="hover:text-[#E5C158] transition-colors">Cotton Kurti Sets</Link>
               </li>
               <li>
-                <Link href="/shop?category=cord-set" className="hover:text-[#E5C158] transition-colors">Cord Set</Link>
+                <Link href="/shop?category=cord-set" className="hover:text-[#E5C158] transition-colors">Co-ord Sets</Link>
               </li>
               <li>
-                <Link href="/shop?category=top-kurties" className="hover:text-[#E5C158] transition-colors">Top &amp; Kurties</Link>
+                <Link href="/shop?category=top-kurties" className="hover:text-[#E5C158] transition-colors">Tops &amp; Kurtis</Link>
               </li>
               <li>
                 <Link href="/shop" className="hover:text-[#E5C158] transition-colors font-medium text-[#C9A34A]">View All Styles →</Link>
@@ -185,12 +225,11 @@ export const Footer: React.FC = () => {
 
       {/* Bottom Legal & Attribution Ribbon */}
       <div className="border-t border-[#0B5940]/70 bg-[#001F17] py-5 sm:py-6 px-4 lg:px-8">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between text-[11px] sm:text-xs text-[#F5EBDD]/70 gap-3">
-          <p className="text-center md:text-left leading-relaxed">
-            © 2026 Rangoli Fashions. All rights reserved. Handcrafted with{' '}
-            <Heart size={12} className="inline-block align-[-2px] text-[#C9A34A] fill-[#C9A34A]" /> in India.
+        <div className="max-w-7xl mx-auto flex flex-col items-center justify-center text-center text-[11px] sm:text-xs text-[#F5EBDD]/70 gap-1.5">
+          <p className="leading-relaxed">
+            © 2026 Rangoli Fashions. All rights reserved.
           </p>
-          <p className="text-center md:text-right text-[11px] sm:text-xs tracking-wide text-[#F5EBDD]/80">
+          <p className="tracking-wide text-[#F5EBDD]/80">
             Crafted by <span className="font-semibold text-[#E5C158]">ekodrix</span>
           </p>
         </div>

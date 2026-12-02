@@ -10,6 +10,7 @@ import { ToastProvider } from '../../context/ToastContext';
 import { Header } from './Header';
 import { Footer } from './Footer';
 import { CartDrawer } from '../cart/CartDrawer';
+import { FloatingWhatsApp } from '../common/FloatingWhatsApp';
 
 export const StoreLayoutShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const pathname = usePathname();
@@ -36,6 +37,7 @@ export const StoreLayoutShell: React.FC<{ children: React.ReactNode }> = ({ chil
             <main className="flex-1">{children}</main>
             <Footer />
             <CartDrawer />
+            <FloatingWhatsApp />
           </ToastProvider>
         </CartProvider>
       </WishlistProvider>

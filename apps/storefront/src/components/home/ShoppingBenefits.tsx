@@ -7,12 +7,16 @@ import { formatINR } from '@rangoli/validation';
 
 export const ShoppingBenefits: React.FC = () => {
   const [returnDays, setReturnDays] = useState<string>('7');
+  const [freeThreshold, setFreeThreshold] = useState<number>(0);
 
   useEffect(() => {
     fetchApi<Record<string, string>>('/settings/public').then((res) => {
       if (res.success && res.data) {
         if (res.data.return_policy_days) {
           setReturnDays(res.data.return_policy_days);
+        }
+        if (res.data.free_shipping_threshold !== undefined) {
+          setFreeThreshold(Math.max(0, Number(res.data.free_shipping_threshold) || 0));
         }
       }
     });
@@ -22,7 +26,10 @@ export const ShoppingBenefits: React.FC = () => {
     {
       icon: <Truck className="w-4 h-4 sm:w-5 sm:h-5 text-[#003D2D]" />,
       title: 'Free Shipping',
-      subtitle: 'On all orders',
+      subtitle:
+        freeThreshold > 0
+          ? `On orders above ₹${freeThreshold.toLocaleString('en-IN')}`
+          : 'On all orders',
     },
     {
       icon: <RotateCcw className="w-4 h-4 sm:w-5 sm:h-5 text-[#003D2D]" />,

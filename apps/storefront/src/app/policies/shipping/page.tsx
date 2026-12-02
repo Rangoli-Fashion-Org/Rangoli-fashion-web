@@ -13,16 +13,23 @@ export default function ShippingPolicyPage() {
 
         <div className="bg-white p-8 sm:p-10 rounded-2xl border border-[#E8DFD0] shadow-xs text-xs sm:text-sm text-[#746D62] space-y-5 leading-relaxed">
           <section className="space-y-2">
-            <h2 className="font-serif text-base font-bold text-[#003D2D]">Free Shipping Across India</h2>
+            <h2 className="font-serif text-base font-bold text-[#003D2D]">Shipping Charges &amp; Free Delivery</h2>
             <p>
-              We offer complimentary free shipping across India on all orders with zero delivery charges, regardless of cart value.
+              We offer complimentary free shipping across India on orders meeting our free-shipping threshold (displayed in the top announcement bar and at checkout). Orders below the threshold carry a nominal standard delivery fee, clearly shown before payment.
             </p>
           </section>
 
           <section className="space-y-2">
             <h2 className="font-serif text-base font-bold text-[#003D2D]">Dispatch &amp; Delivery Timelines</h2>
             <p>
-              All orders are dispatched from our Jaipur atelier within 24–48 hours of order confirmation. Transit times range between 3 to 5 business days depending on delivery location.
+              All orders are packed and dispatched from our Rangoli Fashions store in Kakkattil, Kozhikode, Kerala within 24–48 business hours of order confirmation. Delivery across Kerala typically takes 2–3 business days, and 3–6 business days for the rest of India.
+            </p>
+          </section>
+
+          <section className="space-y-2">
+            <h2 className="font-serif text-base font-bold text-[#003D2D]">Cash on Delivery (COD) &amp; Online Payments</h2>
+            <p>
+              We accept secure online payments (UPI, Debit/Credit Cards, NetBanking via Razorpay) as well as Cash on Delivery (COD) where available. All applicable delivery charges are displayed clearly before you confirm your order.
             </p>
           </section>
 

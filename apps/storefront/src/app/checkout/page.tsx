@@ -500,6 +500,19 @@ export default function CheckoutPage() {
                     <span>-{formatINR(cart.discountAmount)}</span>
                   </div>
                 )}
+                <div className="flex justify-between items-center">
+                  <span>Shipping</span>
+                  {cart.shippingFee > 0 ? (
+                    <span className="text-[#191714] font-medium">{formatINR(cart.shippingFee)}</span>
+                  ) : (
+                    <span className="text-emerald-700 font-semibold">FREE</span>
+                  )}
+                </div>
+                {cart.freeShippingThreshold > 0 && cart.freeShippingRemaining > 0 && (
+                  <p className="text-[11px] text-[#003D2D] bg-[#FAF6F0] px-2.5 py-1.5 rounded border border-[#E8DFD0]">
+                    Add <strong>{formatINR(cart.freeShippingRemaining)}</strong> more for free shipping (orders above {formatINR(cart.freeShippingThreshold)}).
+                  </p>
+                )}
                 <div className="flex justify-between text-base font-bold text-[#191714] pt-3 border-t border-[#E8DFD0]">
                   <span>Total Amount</span>
                   <span>{formatINR(cart.total)}</span>

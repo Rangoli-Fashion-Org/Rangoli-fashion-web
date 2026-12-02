@@ -154,6 +154,17 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
         const newSubtotal = newItems.reduce((acc, it) => acc + it.lineTotal, 0);
         const newCount = newItems.reduce((acc, it) => acc + it.quantity, 0);
+        const prevThreshold = prev?.freeShippingThreshold ?? 999;
+        const prevStandardFee =
+          prev?.shippingFee && prev.shippingFee > 0 ? prev.shippingFee : 0;
+        const nextShippingFee =
+          newSubtotal > 0 && prevThreshold > 0 && newSubtotal < prevThreshold
+            ? prevStandardFee
+            : 0;
+        const nextRemaining =
+          newSubtotal > 0 && prevThreshold > 0 && newSubtotal < prevThreshold
+            ? Math.max(0, prevThreshold - newSubtotal)
+            : 0;
 
         return {
           id: prev?.id || 'temp-cart',
@@ -161,10 +172,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
           itemCount: newCount,
           subtotal: newSubtotal,
           discountAmount: prev?.discountAmount || 0,
-          shippingFee: 0,
-          freeShippingThreshold: 0,
-          freeShippingRemaining: 0,
-          total: Math.max(0, newSubtotal - (prev?.discountAmount || 0)),
+          shippingFee: nextShippingFee,
+          freeShippingThreshold: prevThreshold,
+          freeShippingRemaining: nextRemaining,
+          total: Math.max(0, newSubtotal - (prev?.discountAmount || 0) + nextShippingFee),
           couponCode: prev?.couponCode || null,
         };
       });
@@ -213,14 +224,21 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const newItems = prev.items.filter((it) => it.id !== itemId);
         const newSubtotal = newItems.reduce((acc, it) => acc + it.lineTotal, 0);
         const newCount = newItems.reduce((acc, it) => acc + it.quantity, 0);
+        const threshold = prev.freeShippingThreshold || 0;
+        const nextShippingFee =
+          newSubtotal > 0 && threshold > 0 && newSubtotal < threshold ? prev.shippingFee : 0;
+        const nextRemaining =
+          newSubtotal > 0 && threshold > 0 && newSubtotal < threshold
+            ? Math.max(0, threshold - newSubtotal)
+            : 0;
         return {
           ...prev,
           items: newItems,
           itemCount: newCount,
           subtotal: newSubtotal,
-          freeShippingRemaining: 0,
-          shippingFee: 0,
-          total: Math.max(0, newSubtotal - (prev?.discountAmount || 0)),
+          freeShippingRemaining: nextRemaining,
+          shippingFee: nextShippingFee,
+          total: Math.max(0, newSubtotal - (prev?.discountAmount || 0) + nextShippingFee),
         };
       });
       return;

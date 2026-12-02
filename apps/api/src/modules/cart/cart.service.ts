@@ -311,10 +311,38 @@ export class CartService {
       };
     });
 
-    // Free shipping storewide on all orders - no shipping charge
-    const shippingFee = 0;
-    const freeShippingThreshold = 0;
-    const freeShippingRemaining = 0;
+    // Fetch dynamic shipping configuration from store settings
+    const shippingSettings = await this.prisma.storeSetting.findMany({
+      where: {
+        key: { in: ['free_shipping_threshold', 'standard_shipping_fee'] },
+      },
+    });
+    const settingsMap: Record<string, string> = {};
+    for (const s of shippingSettings) {
+      settingsMap[s.key] = s.value;
+    }
+
+    const freeShippingThreshold =
+      settingsMap.free_shipping_threshold !== undefined
+        ? Math.max(0, Number(settingsMap.free_shipping_threshold) || 0)
+        : 999;
+    const standardShippingFee =
+      settingsMap.standard_shipping_fee !== undefined
+        ? Math.max(0, Number(settingsMap.standard_shipping_fee) || 0)
+        : 0;
+
+    let shippingFee = 0;
+    let freeShippingRemaining = 0;
+
+    if (subtotal > 0 && freeShippingThreshold > 0) {
+      if (subtotal >= freeShippingThreshold) {
+        shippingFee = 0;
+        freeShippingRemaining = 0;
+      } else {
+        shippingFee = standardShippingFee;
+        freeShippingRemaining = Math.max(0, freeShippingThreshold - subtotal);
+      }
+    }
 
     let discountAmount = 0;
     if (cart.couponCode) {
@@ -335,7 +363,7 @@ export class CartService {
       }
     }
 
-    const total = Math.max(0, subtotal - discountAmount);
+    const total = Math.max(0, subtotal - discountAmount + shippingFee);
 
     return {
       id: cart.id,

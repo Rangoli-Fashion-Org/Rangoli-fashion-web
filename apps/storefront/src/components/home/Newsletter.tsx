@@ -77,9 +77,9 @@ export const Newsletter: React.FC = () => {
   return (
     <section className="bg-gradient-to-b from-[#F7EDE0] to-[#F0E3D1] pt-4 pb-8 sm:pt-6 sm:pb-14">
       <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
-        <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden min-h-[240px] sm:min-h-[320px] md:min-h-[370px] lg:min-h-[410px] flex flex-col sm:flex-row sm:items-center sm:justify-center bg-gradient-to-r from-[#002219] via-[#003224] to-[#002219] text-[#FFF8ED] shadow-xl border border-[#C9A34A]/50 text-center">
+        <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden min-h-[240px] sm:min-h-[320px] md:min-h-[370px] lg:min-h-[410px] flex flex-col sm:flex-row sm:items-center sm:justify-center bg-gradient-to-r from-[#435746] via-[#545E45] to-[#646141] text-[#FFF8ED] shadow-xl border border-[#C9A34A]/50 text-center">
           {/* Mobile Dedicated Visual Top Banner - Guarantees CTA Artwork is 100% visible on Mobile */}
-          <div className="relative w-full h-44 xs:h-52 sm:hidden overflow-hidden bg-[#00251B]">
+          <div className="relative w-full h-44 xs:h-52 sm:hidden overflow-hidden bg-[#435746]">
             <Image
               src={getOptimizedImageUrl(imageUrl, { width: 800, quality: 'auto:good' })}
               alt={headline}
@@ -88,7 +88,7 @@ export const Newsletter: React.FC = () => {
               sizes="100vw"
               className="object-cover object-center"
             />
-            <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#002219] via-[#002219]/75 to-transparent pointer-events-none" />
+            <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#435746] via-[#4E5B45]/75 to-transparent pointer-events-none" />
           </div>
 
           {/* Desktop/Tablet Full-Card Background Cover */}

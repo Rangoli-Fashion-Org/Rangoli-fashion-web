@@ -44,17 +44,23 @@ export const Header: React.FC = () => {
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    // Fetch store settings for announcement
+    // Fetch store settings for dynamic announcement & shipping threshold
     fetchApi<Record<string, string>>('/settings/public').then((res) => {
       if (res.success && res.data) {
-        if (res.data.announcement_bar_text) {
-          let text = res.data.announcement_bar_text;
-          if (/above\s*(?:₹|rs\.?)\s*[\d,]+/i.test(text) || /all orders/i.test(text)) {
-            text = 'Free Shipping';
+        const threshold = Number(res.data.free_shipping_threshold || 0);
+        const rawText = (res.data.announcement_bar_text || '').trim();
+
+        if (threshold > 0) {
+          const formattedThreshold = threshold.toLocaleString('en-IN');
+          if (rawText.includes('{threshold}')) {
+            setAnnouncement(rawText.replace(/\{threshold\}/g, formattedThreshold));
+          } else if (!rawText || /^free shipping$/i.test(rawText)) {
+            setAnnouncement(`Free Shipping on orders above ₹${formattedThreshold}`);
+          } else {
+            setAnnouncement(rawText);
           }
-          setAnnouncement(text);
         } else {
-          setAnnouncement('Free Shipping');
+          setAnnouncement(rawText ? rawText.replace(/\{threshold\}/g, '0') : 'Free Shipping');
         }
       }
     });
@@ -133,19 +139,19 @@ export const Header: React.FC = () => {
   const trendingTags = [
     'Premium Kurti Set',
     'Cotton Kurti Set',
-    'Cord Set',
+    'Co-ord Sets',
     'Tunic',
-    'Silk Saree',
+    'Tops & Kurtis',
     'Festive Wear',
   ];
 
   const navLinks = [
     { label: 'Home', href: '/' },
     { label: 'New Arrivals', href: '/shop?filter=new_arrivals' },
-    { label: 'Premium Kurti Set', href: '/shop?category=premium-kurti-set' },
-    { label: 'Cotton Kurti Set', href: '/shop?category=cotton-kurti-set' },
-    { label: 'Cord Set', href: '/shop?category=cord-set' },
-    { label: 'Top & Kurties', href: '/shop?category=top-kurties' },
+    { label: 'Premium Kurti Sets', href: '/shop?category=premium-kurti-set' },
+    { label: 'Cotton Kurti Sets', href: '/shop?category=cotton-kurti-set' },
+    { label: 'Co-ord Sets', href: '/shop?category=cord-set' },
+    { label: 'Tops & Kurtis', href: '/shop?category=top-kurties' },
   ];
 
   return (
@@ -153,14 +159,13 @@ export const Header: React.FC = () => {
       {/* Top Luxury Announcement Bar */}
       <div className="bg-[#00271D] text-[#FAF6F0] py-1.5 sm:py-2 px-3 sm:px-4 text-xs font-medium tracking-wide border-b border-[#0B5940]/80">
         <div className="max-w-7xl mx-auto flex items-center justify-center sm:justify-between">
-          <div className="flex items-center justify-center sm:justify-start space-x-1.5 sm:space-x-2 text-[10px] sm:text-xs text-center sm:text-left leading-tight">
-            <Sparkles size={12} className="text-[#C9A34A] animate-pulse shrink-0" />
+          <div className="flex items-center justify-center sm:justify-start text-[10px] sm:text-xs text-center sm:text-left leading-tight">
             <span className="font-light line-clamp-1">{announcement}</span>
           </div>
           <div className="hidden sm:flex items-center space-x-6 text-[11px] text-[#FAF6F0]/80 shrink-0">
             <span className="flex items-center space-x-1">
               <ShieldCheck size={12} className="text-[#C9A34A] shrink-0" />
-              <span>100% Authentic Handloom</span>
+              <span>Quality Fashion • Since 2013</span>
             </span>
             <span className="h-3 w-px bg-[#0B5940]" />
             <span>Hassle-Free Returns</span>
