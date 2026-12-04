@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Star,
   Heart,
@@ -33,12 +34,10 @@ import { ProductCard } from '../../../components/product/ProductCard';
 
 export default function ProductDetailPage({ params }: { params: { slug: string } }) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { addToCart } = useCart();
   const { isInWishlist, toggleWishlist } = useWishlist();
 
-  const [product, setProduct] = useState<any>(null);
-  const [relatedProducts, setRelatedProducts] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [selectedSize, setSelectedSize] = useState<string>('');
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(null);
@@ -69,47 +68,59 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
   const [reviewSubmitted, setReviewSubmitted] = useState(false);
   const [isSubmittingReview, setIsSubmittingReview] = useState(false);
   const [reviewError, setReviewError] = useState<string | null>(null);
-  const [whatsappNumber, setWhatsappNumber] = useState<string>('');
 
-  useEffect(() => {
-    fetchApi<any>('/settings/contact-info').then((res) => {
+  const { data: whatsappNumber = '' } = useQuery<string>({
+    queryKey: ['settings', 'contact-info', 'whatsapp'],
+    queryFn: async () => {
+      const res = await fetchApi<any>('/settings/contact-info');
       if (res.success && res.data) {
         const raw = res.data.whatsapp || res.data.phone || '';
         const digits = raw.replace(/\D/g, '');
         if (digits) {
-          setWhatsappNumber(digits.length === 10 ? `91${digits}` : digits);
+          return digits.length === 10 ? `91${digits}` : digits;
         }
       }
-    });
-  }, []);
+      return '';
+    },
+  });
+
+  const { data: product = null, isLoading } = useQuery<any>({
+    queryKey: ['product', params.slug],
+    queryFn: async () => {
+      const res = await fetchApi<any>(`/products/slug/${params.slug}`);
+      return res.success && res.data ? res.data : null;
+    },
+  });
 
   useEffect(() => {
-    setIsLoading(true);
-    fetchApi<any>(`/products/slug/${params.slug}`).then((res) => {
-      if (res.success && res.data) {
-        setProduct(res.data);
-        if (res.data.variants && res.data.variants.length > 0) {
-          const firstAvailable =
-            res.data.variants.find((v: any) => v.stockQuantity > 0) || res.data.variants[0];
-          setSelectedSize(firstAvailable.size);
-          setSelectedVariantId(firstAvailable.id);
-        }
+    setSelectedImageIndex(0);
+    setQuantity(1);
+    if (product?.variants && product.variants.length > 0) {
+      const firstAvailable =
+        product.variants.find((v: any) => v.stockQuantity > 0) || product.variants[0];
+      setSelectedSize(firstAvailable.size);
+      setSelectedVariantId(firstAvailable.id);
+    } else {
+      setSelectedSize('');
+      setSelectedVariantId(null);
+    }
+  }, [product, params.slug]);
 
-        // Fetch related creations in the same category
-        if (res.data.category?.slug) {
-          fetchApi<any>(`/products?category=${encodeURIComponent(res.data.category.slug)}&limit=5`).then((catRes) => {
-            if (catRes.success && catRes.data) {
-              const items = Array.isArray(catRes.data) ? catRes.data : catRes.data.data;
-              if (Array.isArray(items)) {
-                setRelatedProducts(items.filter((p: any) => p.slug !== params.slug).slice(0, 4));
-              }
-            }
-          });
+  const categorySlug = product?.category?.slug;
+  const { data: relatedProducts = [] } = useQuery<any[]>({
+    queryKey: ['products', 'related', categorySlug, params.slug],
+    enabled: Boolean(categorySlug),
+    queryFn: async () => {
+      const catRes = await fetchApi<any>(`/products?category=${encodeURIComponent(categorySlug)}&limit=5`);
+      if (catRes.success && catRes.data) {
+        const items = Array.isArray(catRes.data) ? catRes.data : catRes.data.data;
+        if (Array.isArray(items)) {
+          return items.filter((p: any) => p.slug !== params.slug).slice(0, 4);
         }
       }
-      setIsLoading(false);
-    });
-  }, [params.slug]);
+      return [];
+    },
+  });
 
   if (isLoading) {
     return (
@@ -230,6 +241,7 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
       setReviewSubmitted(true);
       setReviewAuthor('');
       setReviewComment('');
+      queryClient.invalidateQueries({ queryKey: ['product', params.slug] });
       setTimeout(() => setReviewSubmitted(false), 5000);
     } else {
       setReviewError(res.message || 'Unable to submit review. Please try again.');
@@ -377,9 +389,8 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
                 {/* Floating Badges (Top Left) */}
                 <div className="absolute top-3 sm:top-4 left-3 sm:left-4 flex flex-col gap-1.5 pointer-events-none z-10">
                   {product.isNewArrival && (
-                    <span className="px-3 py-1 bg-[#003D2D] text-[#FFF8ED] text-[10px] font-bold uppercase tracking-wider rounded-full shadow-md flex items-center space-x-1">
-                      <Sparkles size={10} className="text-[#E5C158]" />
-                      <span>New Arrival</span>
+                    <span className="px-3 py-1 bg-[#003D2D] text-[#FFF8ED] text-[10px] font-bold uppercase tracking-wider rounded-full shadow-md">
+                      New Arrival
                     </span>
                   )}
                   {discount && discount > 0 && (
@@ -426,7 +437,7 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
               <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#003D2D] to-[#00241A] text-[#FFF8ED] flex items-center justify-between shadow-md">
                 <div className="flex items-center space-x-3.5">
                   <div className="w-10 h-10 rounded-xl bg-[#C9A34A]/20 border border-[#C9A34A]/40 flex items-center justify-center shrink-0">
-                    <Sparkles size={20} className="text-[#E5C158]" />
+                    <ShieldCheck size={20} className="text-[#E5C158]" />
                   </div>
                   <div>
                     <h2 className="text-xs sm:text-sm font-semibold tracking-wide text-white">
@@ -441,8 +452,7 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
 
               {/* Silhouette & Design Narrative */}
               <div className="p-5 sm:p-6 rounded-2xl bg-white border border-[#E8DFD0] shadow-xs space-y-3">
-                <div className="flex items-center space-x-2 text-[#003D2D]">
-                  <Sparkles size={16} className="text-[#C9A34A]" />
+                <div>
                   <h3 className="font-serif text-base sm:text-lg font-semibold text-[#191714]">
                     Silhouette &amp; Design Overview
                   </h3>
@@ -478,8 +488,7 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
 
                 {/* Weave & Technique */}
                 <div className="p-4 rounded-2xl bg-white border border-[#E8DFD0] shadow-2xs space-y-1.5">
-                  <div className="flex items-center space-x-2 text-[#003D2D]">
-                    <Sparkles size={16} className="text-[#C9A34A]" />
+                  <div>
                     <span className="text-xs font-bold uppercase tracking-wider text-[#191714]">Weave &amp; Zari</span>
                   </div>
                   <p className="text-xs text-[#5E574D] leading-relaxed">

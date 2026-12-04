@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Image from 'next/image';
+import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, Crown, Mail, CheckCircle2 } from 'lucide-react';
 import { fetchApi } from '../../lib/api';
 import { getOptimizedImageUrl } from '../../lib/image';
@@ -10,27 +11,24 @@ const DEFAULT_NEWSLETTER_IMAGE =
   'https://res.cloudinary.com/ijivdhjz/image/upload/v1794219095/cms/rangoli_prime_circle/l1k34dvad8t0bfnct1yv.png';
 
 export const Newsletter: React.FC = () => {
-  const [sectionData, setSectionData] = useState<any>(null);
-  const [isVisible, setIsVisible] = useState(true);
-
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [message, setMessage] = useState('');
 
-  useEffect(() => {
-    fetchApi<any[]>('/homepage/sections').then((res) => {
-      if (res.success && res.data) {
-        const primeSec = res.data.find(
-          (s: any) =>
-            s.sectionKey === 'rangoli_prime_circle' || s.sectionKey === 'newsletter_signup'
-        );
-        if (primeSec) {
-          setIsVisible(primeSec.isVisible);
-          setSectionData(primeSec);
-        }
-      }
-    });
-  }, []);
+  const { data: sections = [] } = useQuery<any[]>({
+    queryKey: ['homepage', 'sections'],
+    queryFn: async () => {
+      const res = await fetchApi<any[]>('/homepage/sections');
+      return res.success && res.data ? res.data : [];
+    },
+  });
+
+  const sectionData =
+    sections.find(
+      (s: any) =>
+        s.sectionKey === 'rangoli_prime_circle' || s.sectionKey === 'newsletter_signup',
+    ) ?? null;
+  const isVisible = sectionData ? sectionData.isVisible : true;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

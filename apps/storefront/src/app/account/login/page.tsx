@@ -86,8 +86,7 @@ export default function CustomerLoginPage() {
                 />
               </div>
 
-              <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-[#C9A34A]/20 border border-[#C9A34A]/40 text-[#E5C158] text-[10px] font-bold uppercase tracking-widest mx-auto">
-                <Sparkles size={11} className="text-[#E5C158]" />
+              <div className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#C9A34A]/20 border border-[#C9A34A]/40 text-[#E5C158] text-[10px] font-bold uppercase tracking-widest mx-auto">
                 <span>Patron Sign In</span>
               </div>
 

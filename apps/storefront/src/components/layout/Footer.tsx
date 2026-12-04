@@ -287,9 +287,6 @@ export const Footer: React.FC = () => {
           <p className="leading-relaxed">
             © 2026 Rangoli Fashions. All rights reserved.
           </p>
-          <p className="tracking-wide text-[#F5EBDD]/80">
-            Crafted by <span className="font-semibold text-[#E5C158]">ekodrix</span>
-          </p>
         </div>
       </div>
     </footer>

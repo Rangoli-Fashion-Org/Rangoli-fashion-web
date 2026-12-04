@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useQuery } from '@tanstack/react-query';
 import { ArrowRight } from 'lucide-react';
 import { fetchApi } from '../../lib/api';
 import { getOptimizedImageUrl } from '../../lib/image';
@@ -48,16 +49,13 @@ const DEFAULT_CATEGORIES: CategoryItem[] = [
 ];
 
 export const CategoriesSection: React.FC = () => {
-  const [categories, setCategories] = useState<CategoryItem[]>(DEFAULT_CATEGORIES);
-  const [isLoading, setIsLoading] = useState(false);
-
-  useEffect(() => {
-    fetchApi<CategoryItem[]>('/categories').then((res) => {
-      if (res.success && res.data && res.data.length > 0) {
-        setCategories(res.data);
-      }
-    });
-  }, []);
+  const { data: categories = DEFAULT_CATEGORIES, isLoading } = useQuery<CategoryItem[]>({
+    queryKey: ['categories'],
+    queryFn: async () => {
+      const res = await fetchApi<CategoryItem[]>('/categories');
+      return res.success && res.data && res.data.length > 0 ? res.data : DEFAULT_CATEGORIES;
+    },
+  });
 
   // Format category name so 3-word titles wrap gracefully like the reference design
   const formatCategoryTitle = (name: string) => {

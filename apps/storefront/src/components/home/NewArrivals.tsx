@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { ProductCard } from '../product/ProductCard';
 import { fetchApi } from '../../lib/api';
 
@@ -78,18 +79,15 @@ const DEFAULT_NEW_ARRIVALS = [
 ];
 
 export const NewArrivals: React.FC = () => {
-  const [products, setProducts] = useState<any[]>(DEFAULT_NEW_ARRIVALS);
-  const [isLoading, setIsLoading] = useState(false);
   const [pageIndex, setPageIndex] = useState(0);
 
-  useEffect(() => {
-    fetchApi<any[]>('/products/new-arrivals?limit=8').then((res) => {
-      if (res.success && res.data && res.data.length > 0) {
-        setProducts(res.data);
-      }
-      setIsLoading(false);
-    });
-  }, []);
+  const { data: products = DEFAULT_NEW_ARRIVALS, isLoading } = useQuery<any[]>({
+    queryKey: ['products', 'new-arrivals', 8],
+    queryFn: async () => {
+      const res = await fetchApi<any[]>('/products/new-arrivals?limit=8');
+      return res.success && res.data && res.data.length > 0 ? res.data : DEFAULT_NEW_ARRIVALS;
+    },
+  });
 
   const itemsPerPage = 4;
   const totalPages = Math.max(1, Math.ceil(products.length / itemsPerPage));
@@ -193,7 +191,6 @@ export const NewArrivals: React.FC = () => {
           </div>
         ) : (
           <div className="text-center py-14 px-6 rounded-3xl bg-white border border-[#E8DFD0] max-w-md mx-auto space-y-3">
-            <Sparkles size={28} className="text-[#C9A34A] mx-auto" />
             <h4 className="font-serif text-lg font-semibold text-[#191714]">New Collection Arriving Soon</h4>
             <p className="text-xs text-[#746D62]">
               Our artisans are finishing the latest festive drop. Check back soon or explore our existing categories.

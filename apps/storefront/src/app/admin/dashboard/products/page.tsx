@@ -1,34 +1,30 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import { Plus, Search, Edit2, Trash2, CheckCircle2, XCircle } from 'lucide-react';
 import { fetchAdminApi } from '@/lib/admin-api';
 import { formatINR } from '@rangoli/validation';
 import { DeleteConfirmModal } from '@/components/admin/DeleteConfirmModal';
 
 export default function AdminProductsPage() {
-  const [products, setProducts] = useState<any[]>([]);
+  const queryClient = useQueryClient();
   const [search, setSearch] = useState('');
-  const [isLoading, setIsLoading] = useState(true);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const loadProducts = async () => {
-    setIsLoading(true);
-    const query = search ? `?search=${encodeURIComponent(search)}` : '';
-    const res = await fetchAdminApi<any[]>(`/products/admin/list${query}`);
-    if (res.success && res.data) {
-      setProducts(res.data);
-    }
-    setIsLoading(false);
-  };
-
-  useEffect(() => {
-    loadProducts();
-  }, [search]);
+  const { data: products = [], isLoading } = useQuery<any[]>({
+    queryKey: ['admin', 'products', search],
+    queryFn: async () => {
+      const query = search ? `?search=${encodeURIComponent(search)}` : '';
+      const res = await fetchAdminApi<any[]>(`/products/admin/list${query}`);
+      return res.success && res.data ? res.data : [];
+    },
+    placeholderData: keepPreviousData,
+  });
 
   const confirmDelete = async () => {
     if (!deleteTarget) return;
@@ -36,7 +32,8 @@ export default function AdminProductsPage() {
     try {
       await fetchAdminApi(`/products/${deleteTarget.id}`, { method: 'DELETE' });
       setDeleteTarget(null);
-      loadProducts();
+      queryClient.invalidateQueries({ queryKey: ['admin', 'products'] });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'stats'] });
     } finally {
       setIsDeleting(false);
     }
@@ -49,7 +46,7 @@ export default function AdminProductsPage() {
       body: JSON.stringify({ ids: selectedIds, isActive }),
     });
     setSelectedIds([]);
-    loadProducts();
+    queryClient.invalidateQueries({ queryKey: ['admin', 'products'] });
   };
 
   return (

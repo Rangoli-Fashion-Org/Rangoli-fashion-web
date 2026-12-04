@@ -1,21 +1,18 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Users, Mail, Phone, ShoppingBag } from 'lucide-react';
 import { fetchAdminApi } from '@/lib/admin-api';
 
 export default function AdminCustomersPage() {
-  const [customers, setCustomers] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    fetchAdminApi<any[]>('/admin/customers').then((res) => {
-      if (res.success && res.data) {
-        setCustomers(res.data);
-      }
-      setIsLoading(false);
-    });
-  }, []);
+  const { data: customers = [], isLoading } = useQuery<any[]>({
+    queryKey: ['admin', 'customers'],
+    queryFn: async () => {
+      const res = await fetchAdminApi<any[]>('/admin/customers');
+      return res.success && res.data ? res.data : [];
+    },
+  });
 
   return (
     <div className="space-y-6">

@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { ArrowRight } from 'lucide-react';
 import { fetchApi } from '../../lib/api';
 import { getOptimizedImageUrl } from '../../lib/image';
 
@@ -16,17 +17,13 @@ interface CollectionItem {
 }
 
 export const CollectionsGrid: React.FC = () => {
-  const [collections, setCollections] = useState<CollectionItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    fetchApi<CollectionItem[]>('/collections').then((res) => {
-      if (res.success && res.data && res.data.length > 0) {
-        setCollections(res.data);
-      }
-      setIsLoading(false);
-    });
-  }, []);
+  const { data: collections = [], isLoading } = useQuery<CollectionItem[]>({
+    queryKey: ['collections'],
+    queryFn: async () => {
+      const res = await fetchApi<CollectionItem[]>('/collections');
+      return res.success && res.data ? res.data : [];
+    },
+  });
 
   if (isLoading) {
     return (
@@ -52,8 +49,7 @@ export const CollectionsGrid: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Heading */}
         <div className="flex flex-col items-center justify-center text-center mb-10 sm:mb-14 space-y-2">
-          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#003D2D]/5 border border-[#C9A34A]/40 text-[#003D2D] text-xs font-semibold uppercase tracking-widest">
-            <Sparkles size={12} className="text-[#C9A34A]" />
+          <div className="inline-flex items-center px-3 py-1 rounded-full bg-[#003D2D]/5 border border-[#C9A34A]/40 text-[#003D2D] text-xs font-semibold uppercase tracking-widest">
             <span>Seasonal Drops</span>
           </div>
 

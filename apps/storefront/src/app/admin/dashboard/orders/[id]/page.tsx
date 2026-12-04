@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Truck, CheckCircle2, ShieldCheck, User, MapPin, RefreshCw } from 'lucide-react';
 import { fetchAdminApi } from '@/lib/admin-api';
 import { formatINR } from '@rangoli/validation';
@@ -10,8 +11,7 @@ import { useToast } from '@/context/ToastContext';
 
 export default function OrderDetailsPage({ params }: { params: { id: string } }) {
   const { toast } = useToast();
-  const [order, setOrder] = useState<any>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const queryClient = useQueryClient();
 
   // Status updates
   const [status, setStatus] = useState('');
@@ -19,32 +19,43 @@ export default function OrderDetailsPage({ params }: { params: { id: string } })
   const [trackingCourier, setTrackingCourier] = useState('');
   const [isUpdating, setIsUpdating] = useState(false);
   const [isSyncingPayment, setIsSyncingPayment] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
 
-  const loadOrder = async () => {
-    setIsLoading(true);
-    setErrorMsg('');
-    const res = await fetchAdminApi<any>(`/orders/admin/${params.id}`);
-    if (res.success && res.data) {
-      setOrder(res.data);
-      const normalizedStatus =
-        res.data.status === 'PENDING'
-          ? 'CONFIRMED'
-          : res.data.status === 'OUT_FOR_DELIVERY'
-          ? 'SHIPPED'
-          : res.data.status;
-      setStatus(normalizedStatus);
-      setTrackingNumber(res.data.trackingNumber || '');
-      setTrackingCourier(res.data.trackingCourier || '');
-    } else {
-      setErrorMsg(res.message || 'Order not found');
-    }
-    setIsLoading(false);
-  };
+  const {
+    data: order = null,
+    isLoading,
+    error,
+  } = useQuery<any>({
+    queryKey: ['admin', 'order', params.id],
+    queryFn: async () => {
+      const res = await fetchAdminApi<any>(`/orders/admin/${params.id}`);
+      if (!res.success || !res.data) {
+        throw new Error(res.message || 'Order not found');
+      }
+      return res.data;
+    },
+  });
+
+  const errorMsg = error instanceof Error ? error.message : '';
 
   useEffect(() => {
-    loadOrder();
-  }, [params.id]);
+    if (order) {
+      const normalizedStatus =
+        order.status === 'PENDING'
+          ? 'CONFIRMED'
+          : order.status === 'OUT_FOR_DELIVERY'
+          ? 'SHIPPED'
+          : order.status;
+      setStatus(normalizedStatus);
+      setTrackingNumber(order.trackingNumber || '');
+      setTrackingCourier(order.trackingCourier || '');
+    }
+  }, [order]);
+
+  const invalidateOrderQueries = () => {
+    queryClient.invalidateQueries({ queryKey: ['admin', 'order', params.id] });
+    queryClient.invalidateQueries({ queryKey: ['admin', 'orders'] });
+    queryClient.invalidateQueries({ queryKey: ['admin', 'stats'] });
+  };
 
   const handleUpdateStatus = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,7 +72,7 @@ export default function OrderDetailsPage({ params }: { params: { id: string } })
 
     if (res.success) {
       toast.success('Order status and shipping details updated!');
-      loadOrder();
+      invalidateOrderQueries();
     } else {
       toast.error(res.message || 'Failed to update order status');
     }
@@ -76,7 +87,7 @@ export default function OrderDetailsPage({ params }: { params: { id: string } })
       });
       if (res.success && res.data?.synced) {
         toast.success(res.data.message || 'Payment synced with Razorpay and order confirmed!');
-        loadOrder();
+        invalidateOrderQueries();
       } else if (res.success && !res.data?.synced) {
         toast.info(res.data?.message || 'No captured payment found in Razorpay for this order yet.');
       } else {

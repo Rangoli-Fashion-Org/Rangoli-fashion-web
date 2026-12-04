@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter, useParams } from 'next/navigation';
+import { useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, X, Plus, Trash2 } from 'lucide-react';
 import { fetchAdminApi } from '@/lib/admin-api';
 import { SmartProductAutoFill, ParsedProductData } from '@/components/admin/SmartProductAutoFill';
@@ -10,6 +11,7 @@ import { ProductImageDropzone, ProductImageItem } from '@/components/admin/Produ
 
 export default function EditProductPage({ params }: { params: { id: string } }) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const routeParams = useParams();
   const productId = (routeParams?.id as string) || params?.id;
 
@@ -160,6 +162,10 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
     });
 
     if (res.success) {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'products'] });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'stats'] });
+      queryClient.invalidateQueries({ queryKey: ['products'] });
+      queryClient.invalidateQueries({ queryKey: ['product'] });
       router.push('/admin/dashboard/products');
     } else {
       setError(res.message || 'Failed to update product');

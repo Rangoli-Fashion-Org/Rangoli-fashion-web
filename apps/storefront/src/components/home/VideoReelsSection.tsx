@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useQuery } from '@tanstack/react-query';
 import {
   Play,
   Eye,
@@ -13,7 +14,6 @@ import {
   Volume2,
   VolumeX,
   ShoppingBag,
-  Sparkles,
   ArrowRight,
 } from 'lucide-react';
 import { fetchApi } from '../../lib/api';
@@ -267,7 +267,15 @@ const ReelCard: React.FC<{
 };
 
 export const VideoReelsSection: React.FC = () => {
-  const [reels, setReels] = useState<VideoReel[]>(FALLBACK_REELS);
+  const { data: reels = FALLBACK_REELS } = useQuery<VideoReel[]>({
+    queryKey: ['reels'],
+    queryFn: async () => {
+      const res = await fetchApi<VideoReel[]>('/reels');
+      return res.success && Array.isArray(res.data) && res.data.length > 0
+        ? res.data
+        : FALLBACK_REELS;
+    },
+  });
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [isMuted, setIsMuted] = useState(true);
   const [mounted, setMounted] = useState(false);
@@ -294,24 +302,6 @@ export const VideoReelsSection: React.FC = () => {
       };
     }
   }, [selectedIndex]);
-
-  useEffect(() => {
-    let isMounted = true;
-    async function loadReels() {
-      try {
-        const res = await fetchApi<VideoReel[]>('/reels');
-        if (isMounted && res.success && Array.isArray(res.data) && res.data.length > 0) {
-          setReels(res.data);
-        }
-      } catch (err) {
-        // Fallback already in state
-      }
-    }
-    loadReels();
-    return () => {
-      isMounted = false;
-    };
-  }, []);
 
   // Keyboard navigation for modal
   useEffect(() => {
@@ -362,8 +352,7 @@ export const VideoReelsSection: React.FC = () => {
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end md:justify-between mb-8 gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#002D21]/5 border border-[#C9A34A]/30 mb-2.5">
-              <Sparkles size={13} className="text-[#C9A34A]" />
+            <div className="inline-flex items-center px-3 py-1 rounded-full bg-[#002D21]/5 border border-[#C9A34A]/30 mb-2.5">
               <span className="text-[11px] font-medium tracking-widest uppercase text-[#002D21]">
                 Fashion in Motion
               </span>
