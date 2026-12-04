@@ -21,6 +21,7 @@ import { NewsletterModule } from './modules/newsletter/newsletter.module';
 import { UploadModule } from './modules/upload/upload.module';
 import { HealthModule } from './modules/health/health.module';
 import { ReelsModule } from './modules/reels/reels.module';
+import { EmailModule } from './modules/email/email.module';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { ReelsModule } from './modules/reels/reels.module';
       envFilePath: ['.env.local', '.env'],
     }),
     PrismaModule,
+    EmailModule,
     HealthModule,
     AuthModule,
     UsersModule,

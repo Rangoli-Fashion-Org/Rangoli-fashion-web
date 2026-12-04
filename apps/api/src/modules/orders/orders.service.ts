@@ -6,13 +6,15 @@ import {
 import { PrismaService } from '../../database/prisma.service';
 import { CreateOrderDto, UpdateOrderStatusDto } from './dto/order.dto';
 import { CartService } from '../cart/cart.service';
-import { OrderStatus, PaymentStatus, InventoryMovementType, Prisma } from '@prisma/client';
+import { EmailService } from '../email/email.service';
+import { OrderStatus, PaymentStatus, PaymentMethod, InventoryMovementType, Prisma } from '@prisma/client';
 
 @Injectable()
 export class OrdersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly cartService: CartService,
+    private readonly emailService: EmailService,
   ) {}
 
   async createOrder(userId: string | undefined, dto: CreateOrderDto) {
@@ -150,6 +152,12 @@ export class OrdersService {
       }
 
       return order;
+    }).then((order) => {
+      if (order.paymentMethod === PaymentMethod.COD) {
+        void this.emailService.sendOrderConfirmation(order);
+        void this.emailService.sendAdminNewOrderAlert(order);
+      }
+      return order;
     });
   }
 
@@ -183,11 +191,33 @@ export class OrdersService {
   }
 
   async findOrderByNumber(orderNumber: string) {
+    const normalized = orderNumber.trim().replace(/^#/, '').toUpperCase();
     const order = await this.prisma.order.findUnique({
-      where: { orderNumber },
-      include: {
-        items: true,
-        payments: true,
+      where: { orderNumber: normalized },
+      select: {
+        id: true,
+        orderNumber: true,
+        status: true,
+        paymentMethod: true,
+        paymentStatus: true,
+        trackingCourier: true,
+        trackingNumber: true,
+        subtotal: true,
+        discountAmount: true,
+        shippingFee: true,
+        totalAmount: true,
+        createdAt: true,
+        items: {
+          select: {
+            id: true,
+            productName: true,
+            sku: true,
+            variantDescription: true,
+            quantity: true,
+            totalPrice: true,
+            imageUrl: true,
+          },
+        },
       },
     });
 
@@ -277,14 +307,21 @@ export class OrdersService {
       }
     }
 
-    return this.prisma.order.update({
+    const updatedOrder = await this.prisma.order.update({
       where: { id: orderId },
       data: {
         status: dto.status,
         trackingNumber: dto.trackingNumber || order.trackingNumber,
         trackingCourier: dto.trackingCourier || order.trackingCourier,
       },
+      include: { items: true },
     });
+
+    if (dto.status === OrderStatus.SHIPPED && order.status !== OrderStatus.SHIPPED) {
+      void this.emailService.sendOrderShipped(updatedOrder);
+    }
+
+    return updatedOrder;
   }
 }
 

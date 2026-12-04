@@ -7,6 +7,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../../database/prisma.service';
 import { CreateRazorpayOrderDto, VerifyPaymentDto } from './dto/payment.dto';
+import { EmailService } from '../email/email.service';
 import { PaymentStatus, OrderStatus, PaymentMethod } from '@prisma/client';
 import * as crypto from 'crypto';
 const Razorpay = require('razorpay');
@@ -19,6 +20,7 @@ export class PaymentsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly configService: ConfigService,
+    private readonly emailService: EmailService,
   ) {
     const keyId = this.configService.get<string>('RAZORPAY_KEY_ID');
     const keySecret = this.configService.get<string>('RAZORPAY_KEY_SECRET');
@@ -118,7 +120,9 @@ export class PaymentsService {
     razorpayPaymentId: string,
     razorpaySignature?: string,
   ) {
-    return this.prisma.$transaction(async (tx) => {
+    let shouldSendEmails = false;
+
+    const updatedOrder = await this.prisma.$transaction(async (tx) => {
       const existingOrder = await tx.order.findUnique({
         where: { id: orderId },
         include: { items: true },
@@ -136,6 +140,9 @@ export class PaymentsService {
       });
 
       if (!existingPayment) {
+        if (existingOrder.paymentStatus !== PaymentStatus.PAID) {
+          shouldSendEmails = true;
+        }
         await tx.payment.create({
           data: {
             orderId,
@@ -149,7 +156,7 @@ export class PaymentsService {
         });
       }
 
-      const updatedOrder = await tx.order.update({
+      const order = await tx.order.update({
         where: { id: orderId },
         data: {
           paymentStatus: PaymentStatus.PAID,
@@ -162,8 +169,15 @@ export class PaymentsService {
         include: { items: true },
       });
 
-      return updatedOrder;
+      return order;
     });
+
+    if (shouldSendEmails) {
+      void this.emailService.sendOrderConfirmation(updatedOrder);
+      void this.emailService.sendAdminNewOrderAlert(updatedOrder);
+    }
+
+    return updatedOrder;
   }
 
   async verifyPayment(dto: VerifyPaymentDto) {

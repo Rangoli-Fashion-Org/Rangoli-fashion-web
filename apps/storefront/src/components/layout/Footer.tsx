@@ -8,9 +8,9 @@ import {
   Facebook,
   Youtube,
   Phone,
-  Heart,
-  ShieldCheck,
   ChevronDown,
+  ArrowRight,
+  Mail,
 } from 'lucide-react';
 import { fetchApi } from '../../lib/api';
 
@@ -57,6 +57,28 @@ export const Footer: React.FC = () => {
   const [socialLinks, setSocialLinks] = useState<Record<string, string>>({});
   const [whatsappUrl, setWhatsappUrl] = useState<string>('');
   const [storeLocation, setStoreLocation] = useState<string>('Kakkattil, Kozhikode, Kerala');
+  const [subEmail, setSubEmail] = useState('');
+  const [subStatus, setSubStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [subMsg, setSubMsg] = useState('');
+
+  const handleSubscribe = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!subEmail.trim()) return;
+    setSubStatus('loading');
+    setSubMsg('');
+    const res = await fetchApi<{ message?: string }>('/newsletter/subscribe', {
+      method: 'POST',
+      body: JSON.stringify({ email: subEmail.trim() }),
+    });
+    if (res.success) {
+      setSubStatus('success');
+      setSubMsg(res.message || 'Subscribed!');
+      setSubEmail('');
+    } else {
+      setSubStatus('error');
+      setSubMsg(res.message || 'Please enter a valid email.');
+    }
+  };
 
   const toggle = (key: string) => setOpenSection((prev) => (prev === key ? null : key));
 
@@ -214,11 +236,47 @@ export const Footer: React.FC = () => {
               <li>
                 <Link href="/policies/terms" className="hover:text-[#E5C158] transition-colors">Terms of Service</Link>
               </li>
-              <li className="pt-2 text-[11px] text-[#C9A34A] flex items-center space-x-1">
-                <ShieldCheck size={13} className="shrink-0" />
-                <span>Verified Artisan Partners</span>
-              </li>
             </ul>
+
+            {/* Compact Marketing Email Signup */}
+            <div className="pt-4">
+              <p className="text-[11px] uppercase tracking-wider text-[#E5C158] font-medium mb-2">
+                Updates &amp; Offers
+              </p>
+              <form
+                onSubmit={handleSubscribe}
+                className="flex items-center bg-[#003527] border border-[#0B5940] focus-within:border-[#C9A34A] rounded-full p-1 transition-colors"
+              >
+                <Mail size={13} className="ml-2.5 text-[#C9A34A] shrink-0" />
+                <input
+                  type="email"
+                  required
+                  value={subEmail}
+                  onChange={(e) => setSubEmail(e.target.value)}
+                  placeholder="Enter your email"
+                  aria-label="Email address for updates and offers"
+                  className="flex-1 min-w-0 bg-transparent px-2 py-1 text-xs text-[#FFF8ED] placeholder:text-[#F5EBDD]/50 focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={subStatus === 'loading'}
+                  aria-label="Subscribe"
+                  className="px-3 py-1 rounded-full bg-[#C9A34A] hover:bg-[#DFC37A] text-[#00271D] text-[11px] font-semibold transition-colors flex items-center gap-1 shrink-0 disabled:opacity-60"
+                >
+                  <span>{subStatus === 'loading' ? '...' : 'Join'}</span>
+                  <ArrowRight size={11} />
+                </button>
+              </form>
+              {subMsg && (
+                <p
+                  className={`mt-1.5 text-[11px] ${
+                    subStatus === 'success' ? 'text-emerald-300' : 'text-rose-300'
+                  }`}
+                >
+                  {subMsg}
+                </p>
+              )}
+            </div>
           </FooterColumn>
         </div>
       </div>

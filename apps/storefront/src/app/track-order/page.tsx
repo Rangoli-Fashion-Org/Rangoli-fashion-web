@@ -1,9 +1,8 @@
 'use client';
 
 import React, { useState, useEffect, Suspense } from 'react';
-import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Search, Package, Clock, CheckCircle2, Truck } from 'lucide-react';
+import { Package, Clock, CheckCircle2, Truck, XCircle } from 'lucide-react';
 import { fetchApi } from '../../lib/api';
 import { formatINR } from '@rangoli/validation';
 
@@ -17,11 +16,12 @@ function TrackOrderContent() {
   const [isLoading, setIsLoading] = useState(false);
 
   const fetchOrder = async (numberToFetch: string) => {
-    if (!numberToFetch.trim()) return;
+    const cleaned = numberToFetch.trim().replace(/^#/, '').toUpperCase();
+    if (!cleaned) return;
     setIsLoading(true);
     setError('');
 
-    const res = await fetchApi<any>(`/orders/track/${encodeURIComponent(numberToFetch.trim())}`);
+    const res = await fetchApi<any>(`/orders/track/${encodeURIComponent(cleaned)}`);
     if (res.success && res.data) {
       setOrder(res.data);
     } else {
@@ -52,7 +52,7 @@ function TrackOrderContent() {
   const getStepIndex = (status: string) => {
     switch (status) {
       case 'PENDING':
-        return 0;
+        return -1;
       case 'CONFIRMED':
         return 0;
       case 'PROCESSING':
@@ -63,9 +63,14 @@ function TrackOrderContent() {
       case 'DELIVERED':
         return 3;
       default:
-        return 0;
+        return -1;
     }
   };
+
+  const currentActive = order ? getStepIndex(order.status) : -1;
+  const isCancelledOrReturned =
+    order && (order.status === 'CANCELLED' || order.status === 'RETURNED' || order.status === 'REFUNDED');
+  const progressPercent = currentActive >= 0 ? (currentActive / (steps.length - 1)) * 100 : 0;
 
   return (
     <div className="bg-[#FAF6F0] min-h-screen py-12">
@@ -108,7 +113,7 @@ function TrackOrderContent() {
             <div className="flex flex-col sm:flex-row justify-between sm:items-center pb-4 border-b border-[#E8DFD0] gap-2">
               <div>
                 <span className="text-xs text-[#746D62]">Order Reference:</span>
-                <h3 className="font-serif text-lg font-bold text-[#003D2D]">{order.orderNumber}</h3>
+                <h3 className="font-serif text-lg font-bold text-[#003D2D]">#{order.orderNumber}</h3>
               </div>
               <div className="text-left sm:text-right">
                 <span className="text-xs text-[#746D62]">Placed On:</span>
@@ -122,40 +127,72 @@ function TrackOrderContent() {
               </div>
             </div>
 
-            {/* Tracking Steps Progress */}
-            <div>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-[#191714] mb-6">Order Status</h4>
-              <div className="relative flex justify-between items-center">
-                <div className="absolute top-1/2 left-0 right-0 h-1 bg-[#E8DFD0] -translate-y-1/2 z-0" />
-                {steps.map((st, idx) => {
-                  const currentActive = getStepIndex(order.status);
-                  const isDone = idx <= currentActive;
-                  return (
-                    <div key={st.key} className="relative z-10 flex flex-col items-center">
-                      <div
-                        className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors ${
-                          isDone ? 'bg-[#003D2D] text-white shadow-md' : 'bg-white border-2 border-[#E8DFD0] text-[#746D62]'
-                        }`}
-                      >
-                        {st.icon}
-                      </div>
-                      <span className="text-[11px] font-medium text-[#191714] mt-2 text-center max-w-[80px]">
-                        {st.label}
-                      </span>
-                    </div>
-                  );
-                })}
+            {/* Order Status Section */}
+            {isCancelledOrReturned ? (
+              <div className="p-4 bg-rose-50 border border-rose-200 rounded-xl flex items-center gap-3 text-rose-800 text-xs sm:text-sm">
+                <XCircle className="w-5 h-5 shrink-0 text-rose-600" />
+                <div>
+                  <p className="font-semibold">Order {order.status}</p>
+                  <p className="text-xs text-rose-700 mt-0.5">
+                    This order has been marked as {order.status.toLowerCase()}. Contact us on WhatsApp if you need any assistance.
+                  </p>
+                </div>
               </div>
-            </div>
+            ) : (
+              <div>
+                <div className="flex items-center justify-between mb-6">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-[#191714]">Order Status</h4>
+                  {order.status === 'PENDING' && (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                      <Clock size={12} />
+                      Awaiting Confirmation
+                    </span>
+                  )}
+                </div>
+                <div className="relative flex justify-between items-start">
+                  {/* Track line centered through the 36px (h-9) step circles */}
+                  <div className="absolute top-[18px] left-4 right-4 h-1 bg-[#E8DFD0] -translate-y-1/2 z-0 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-[#003D2D] transition-all duration-300"
+                      style={{ width: `${progressPercent}%` }}
+                    />
+                  </div>
+                  {steps.map((st, idx) => {
+                    const isDone = idx <= currentActive;
+                    return (
+                      <div key={st.key} className="relative z-10 flex flex-col items-center flex-1">
+                        <div
+                          className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors ${
+                            isDone
+                              ? 'bg-[#003D2D] text-white shadow-md'
+                              : 'bg-white border-2 border-[#E8DFD0] text-[#746D62]'
+                          }`}
+                        >
+                          {st.icon}
+                        </div>
+                        <span
+                          className={`text-[11px] font-medium mt-2 text-center max-w-[84px] leading-tight ${
+                            isDone ? 'text-[#003D2D] font-semibold' : 'text-[#746D62]'
+                          }`}
+                        >
+                          {st.label}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {/* Tracking Courier Info if Shipped */}
             {order.trackingNumber && (
-              <div className="p-3.5 bg-[#FFF8ED] rounded-lg border border-[#E8DFD0] text-xs text-[#746D62]">
+              <div className="p-3.5 bg-[#FFF8ED] rounded-lg border border-[#E8DFD0] text-xs text-[#746D62] space-y-1">
                 <p>
-                  <strong>Courier:</strong> {order.trackingCourier || 'Standard Express'}
+                  <strong className="text-[#191714]">Courier:</strong> {order.trackingCourier || 'Standard Express'}
                 </p>
                 <p>
-                  <strong>Tracking Number:</strong> {order.trackingNumber}
+                  <strong className="text-[#191714]">Tracking Number:</strong>{' '}
+                  <span className="font-mono font-semibold text-[#003D2D]">{order.trackingNumber}</span>
                 </p>
               </div>
             )}
@@ -176,9 +213,36 @@ function TrackOrderContent() {
               </div>
             </div>
 
-            <div className="pt-4 border-t border-[#E8DFD0] flex justify-between text-sm font-bold text-[#191714]">
-              <span>Total Paid</span>
-              <span>{formatINR(order.totalAmount)}</span>
+            {/* Totals Breakdown */}
+            <div className="pt-4 border-t border-[#E8DFD0] space-y-1.5 text-xs text-[#746D62]">
+              {order.subtotal !== undefined && (
+                <div className="flex justify-between">
+                  <span>Subtotal</span>
+                  <span className="text-[#191714] font-medium">{formatINR(order.subtotal)}</span>
+                </div>
+              )}
+              {Number(order.discountAmount || 0) > 0 && (
+                <div className="flex justify-between text-[#8B1E1E]">
+                  <span>Discount</span>
+                  <span>-{formatINR(order.discountAmount)}</span>
+                </div>
+              )}
+              <div className="flex justify-between">
+                <span>Shipping</span>
+                <span className={Number(order.shippingFee || 0) > 0 ? 'text-[#191714] font-medium' : 'text-emerald-700 font-semibold'}>
+                  {Number(order.shippingFee || 0) > 0 ? formatINR(order.shippingFee) : 'FREE'}
+                </span>
+              </div>
+              <div className="pt-2 border-t border-[#E8DFD0] flex justify-between text-sm font-bold text-[#191714]">
+                <span>
+                  {order.paymentStatus === 'PAID'
+                    ? 'Total Paid'
+                    : order.paymentMethod === 'COD'
+                    ? 'Total Payable (COD)'
+                    : 'Order Total'}
+                </span>
+                <span>{formatINR(order.totalAmount)}</span>
+              </div>
             </div>
           </div>
         )}
@@ -194,4 +258,3 @@ export default function TrackOrderPage() {
     </Suspense>
   );
 }
-
