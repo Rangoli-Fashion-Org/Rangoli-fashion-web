@@ -43,10 +43,10 @@ export const FestiveBanner: React.FC = () => {
       <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
         <Link
           href={ctaUrl}
-          className="relative rounded-2xl sm:rounded-3xl overflow-hidden sm:min-h-[290px] md:min-h-[340px] lg:min-h-[370px] flex flex-col sm:flex-row sm:items-center shadow-lg border border-[#C9A34A]/45 bg-gradient-to-r from-[#435746] via-[#545E45] to-[#646141] block group"
+          className="relative rounded-2xl sm:rounded-3xl overflow-hidden sm:min-h-[290px] md:min-h-[340px] lg:min-h-[370px] flex flex-col sm:flex-row sm:items-center shadow-lg border border-[#C9A34A]/45 bg-gradient-to-b from-[#545E45] via-[#545E45] to-[#646141] sm:bg-gradient-to-r sm:from-[#435746] sm:via-[#545E45] sm:to-[#646141] block group"
         >
           {/* Mobile Top Image View - Headroom preserved with object-[right_top] */}
-          <div className="relative w-full h-64 xs:h-72 sm:hidden overflow-hidden bg-[#435746]">
+          <div className="relative w-full h-64 xs:h-72 sm:hidden overflow-hidden bg-[#545E45]">
             <Image
               src={getOptimizedImageUrl(imageUrl, { width: 800, quality: 'auto:good' })}
               alt={title}
@@ -55,7 +55,7 @@ export const FestiveBanner: React.FC = () => {
               sizes="100vw"
               className="object-cover object-[right_top]"
             />
-            <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#435746] via-[#4E5B45]/70 to-transparent pointer-events-none" />
+            <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#545E45] via-[#545E45]/70 to-transparent pointer-events-none" />
           </div>
 
           {/* Desktop/Tablet Full-Card Background Image - Headroom preserved with object-[right_top] */}
