@@ -113,5 +113,41 @@ export class SettingsService {
       },
     });
   }
+
+  // Contact Inquiries (Stored in DB instead of consuming Brevo daily email quota)
+  async createContactInquiry(data: {
+    name: string;
+    email: string;
+    subject: string;
+    message: string;
+  }) {
+    return (this.prisma as any).contactInquiry.create({
+      data: {
+        name: (data.name || '').trim(),
+        email: (data.email || '').trim().toLowerCase(),
+        subject: (data.subject || '').trim(),
+        message: (data.message || '').trim(),
+        status: 'NEW',
+      },
+    });
+  }
+
+  async getContactInquiries() {
+    return (this.prisma as any).contactInquiry.findMany({
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  async updateContactInquiryStatus(id: string, status: string) {
+    return (this.prisma as any).contactInquiry.update({
+      where: { id },
+      data: { status },
+    });
+  }
+
+  async deleteContactInquiry(id: string) {
+    await (this.prisma as any).contactInquiry.delete({ where: { id } });
+    return { success: true, message: 'Inquiry deleted' };
+  }
 }
 

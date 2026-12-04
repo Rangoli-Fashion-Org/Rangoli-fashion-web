@@ -44,9 +44,9 @@ export default function AdminCustomersPage() {
                 <tr key={c.id} className="hover:bg-[#FFF8ED]">
                   <td className="p-3 font-semibold text-[#191714] flex items-center space-x-2">
                     <div className="w-7 h-7 rounded-full bg-[#003D2D] text-white flex items-center justify-center font-bold text-xs uppercase">
-                      {c.fullName.charAt(0)}
+                      {(c.fullName || 'C').charAt(0)}
                     </div>
-                    <span>{c.fullName}</span>
+                    <span>{c.fullName || 'Customer'}</span>
                   </td>
                   <td className="p-3 text-[#746D62]">{c.email}</td>
                   <td className="p-3 text-[#746D62]">{c.phoneNumber || '—'}</td>

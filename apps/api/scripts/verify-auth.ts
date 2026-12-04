@@ -3,6 +3,7 @@ import { AuthService } from '../src/modules/auth/auth.service';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../src/database/prisma.service';
+import { EmailService } from '../src/modules/email/email.service';
 import * as dotenv from 'dotenv';
 import * as path from 'path';
 
@@ -17,7 +18,8 @@ async function runVerification() {
   const prismaService = new PrismaService();
   const configService = new ConfigService();
   const jwtService = new JwtService({ secret: 'rf_super_secure_access_secret_production_key_2026' });
-  const authService = new AuthService(prismaService, jwtService, configService);
+  const emailService = new EmailService(configService, prismaService);
+  const authService = new AuthService(prismaService, jwtService, configService, emailService);
 
   let allPassed = true;
 

@@ -9,6 +9,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { SettingsService } from './settings.service';
+import { CreateContactInquiryDto } from './dto/contact-inquiry.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -17,6 +18,11 @@ import { UserRole, SettingGroup } from '@prisma/client';
 @Controller('settings')
 export class SettingsController {
   constructor(private readonly settingsService: SettingsService) {}
+
+  @Post('contact-inquiry')
+  submitContactInquiry(@Body() body: CreateContactInquiryDto) {
+    return this.settingsService.createContactInquiry(body);
+  }
 
   @Get('public')
   getPublicSettings() {
@@ -90,6 +96,27 @@ export class SettingsController {
   @Put('admin/about-content')
   updateAboutContent(@Body() body: any) {
     return this.settingsService.updateAboutContent(body);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MANAGER)
+  @Get('admin/inquiries')
+  getContactInquiries() {
+    return this.settingsService.getContactInquiries();
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MANAGER)
+  @Put('admin/inquiries/:id/status')
+  updateContactInquiryStatus(@Param('id') id: string, @Body('status') status: string) {
+    return this.settingsService.updateContactInquiryStatus(id, status);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.SUPER_ADMIN, UserRole.ADMIN)
+  @Delete('admin/inquiries/:id')
+  deleteContactInquiry(@Param('id') id: string) {
+    return this.settingsService.deleteContactInquiry(id);
   }
 }
 

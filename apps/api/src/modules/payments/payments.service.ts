@@ -200,6 +200,11 @@ export class PaymentsService {
     }
 
     const keySecret = this.configService.get<string>('RAZORPAY_KEY_SECRET');
+    const isProduction = this.configService.get<string>('NODE_ENV') === 'production';
+
+    if (!keySecret && isProduction) {
+      throw new BadRequestException('Payment verification secret is not configured');
+    }
 
     if (keySecret) {
       const generatedSignature = crypto
@@ -207,7 +212,13 @@ export class PaymentsService {
         .update(`${dto.razorpayOrderId}|${dto.razorpayPaymentId}`)
         .digest('hex');
 
-      if (generatedSignature !== dto.razorpaySignature) {
+      const expectedBuf = Buffer.from(generatedSignature, 'utf8');
+      const actualBuf = Buffer.from(dto.razorpaySignature || '', 'utf8');
+
+      if (
+        expectedBuf.length !== actualBuf.length ||
+        !crypto.timingSafeEqual(expectedBuf, actualBuf)
+      ) {
         // Record failed attempt
         await this.prisma.payment.create({
           data: {
@@ -313,6 +324,11 @@ export class PaymentsService {
     headerEventId?: string,
   ) {
     const webhookSecret = this.configService.get<string>('RAZORPAY_WEBHOOK_SECRET');
+    const isProduction = this.configService.get<string>('NODE_ENV') === 'production';
+
+    if (!webhookSecret && isProduction) {
+      throw new BadRequestException('Webhook secret is not configured');
+    }
 
     if (webhookSecret) {
       if (!signature) {
