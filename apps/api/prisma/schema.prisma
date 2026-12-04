@@ -593,6 +593,19 @@ model NewsletterSubscriber {
   @@index([email])
 }
 
+model ContactInquiry {
+  id        String   @id @default(uuid())
+  name      String
+  email     String
+  subject   String
+  message   String   @db.Text
+  status    String   @default("NEW")
+  createdAt DateTime @default(now())
+
+  @@index([status])
+  @@index([createdAt])
+}
+
 model ShippingConfiguration {
   id             String   @id @default(uuid())
   name           String

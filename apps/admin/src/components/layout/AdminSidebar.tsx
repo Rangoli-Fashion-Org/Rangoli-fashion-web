@@ -26,6 +26,7 @@ import {
   BarChart3,
   Award,
   Video,
+  MessageSquare,
 } from 'lucide-react';
 
 export const AdminSidebar: React.FC<{ isOpen: boolean; onClose: () => void }> = ({
@@ -59,6 +60,7 @@ export const AdminSidebar: React.FC<{ isOpen: boolean; onClose: () => void }> = 
         { label: 'About Us', href: '/dashboard/about-us', icon: <FileText size={18} /> },
         { label: 'Social Links', href: '/dashboard/social-links', icon: <Share2 size={18} /> },
         { label: 'Contact & Address', href: '/dashboard/contact', icon: <MapPin size={18} /> },
+        { label: 'Customer Inquiries', href: '/dashboard/inquiries', icon: <MessageSquare size={18} /> },
         { label: 'Newsletter Subscribers', href: '/dashboard/subscribers', icon: <Mail size={18} /> },
       ],
     },

@@ -25,9 +25,14 @@ import * as fs from 'fs';
 export class UploadController {
   constructor(private readonly uploadService: UploadService) {}
 
-  @UseGuards(OptionalJwtAuthGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MANAGER)
   @Post()
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: 10 * 1024 * 1024 }, // 10 MB max upload size
+    }),
+  )
   uploadFile(
     @UploadedFile() file: Express.Multer.File,
     @Body('folder') folder?: string,
@@ -35,7 +40,8 @@ export class UploadController {
     return this.uploadService.uploadFile(file, folder);
   }
 
-  @UseGuards(OptionalJwtAuthGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MANAGER)
   @Delete(':publicId')
   deleteFile(@Param('publicId') publicId: string) {
     return this.uploadService.deleteFile(publicId);
@@ -44,7 +50,8 @@ export class UploadController {
   // Serve locally uploaded files if using fallback
   @Get(':filename')
   serveLocalUpload(@Param('filename') filename: string, @Res() res: Response) {
-    const filePath = path.join(process.cwd(), 'uploads', filename);
+    const safeName = path.basename(filename);
+    const filePath = path.join(process.cwd(), 'uploads', safeName);
     if (!fs.existsSync(filePath)) {
       throw new NotFoundException('File not found');
     }

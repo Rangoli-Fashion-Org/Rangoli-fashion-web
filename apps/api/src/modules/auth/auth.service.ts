@@ -8,6 +8,7 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../../database/prisma.service';
+import { EmailService } from '../email/email.service';
 import * as bcrypt from 'bcryptjs';
 import * as argon2 from 'argon2';
 import { UserRole } from '@prisma/client';
@@ -20,6 +21,7 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
+    private readonly emailService: EmailService,
   ) {}
 
   async registerCustomer(dto: RegisterDto) {
@@ -183,9 +185,10 @@ export class AuthService {
       },
     });
 
+    void this.emailService.sendPasswordReset(user.email, user.fullName, rawToken);
+
     return {
-      message: 'Password reset token generated successfully',
-      resetToken: rawToken, // For dev/staging access or email delivery
+      message: 'If an account exists with this email, password reset instructions have been sent.',
     };
   }
 

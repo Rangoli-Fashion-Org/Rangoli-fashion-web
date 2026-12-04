@@ -22,6 +22,7 @@ import {
   Settings,
   Video,
   Mail,
+  MessageSquare,
 } from 'lucide-react';
 
 export const AdminSidebar: React.FC<{ isOpen: boolean; onClose: () => void }> = ({
@@ -53,6 +54,7 @@ export const AdminSidebar: React.FC<{ isOpen: boolean; onClose: () => void }> = 
         { label: 'About Us', href: '/admin/dashboard/about-us', icon: <FileText size={18} /> },
         { label: 'Social Links', href: '/admin/dashboard/social-links', icon: <Share2 size={18} /> },
         { label: 'Contact & Address', href: '/admin/dashboard/contact', icon: <MapPin size={18} /> },
+        { label: 'Customer Inquiries', href: '/admin/dashboard/inquiries', icon: <MessageSquare size={18} /> },
         { label: 'Marketing Subscribers', href: '/admin/dashboard/subscribers', icon: <Mail size={18} /> },
       ],
     },

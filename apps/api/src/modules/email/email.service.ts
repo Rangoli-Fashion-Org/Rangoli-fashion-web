@@ -387,4 +387,71 @@ export class EmailService {
       htmlContent: html,
     });
   }
+
+  /**
+   * 4. Password Reset Email
+   */
+  async sendPasswordReset(email: string, fullName: string, resetToken: string): Promise<void> {
+    if (!email) return;
+    const resetUrl = `${this.getFrontendUrl()}/account/reset-password?token=${encodeURIComponent(resetToken)}`;
+
+    const html = this.wrapShopifyLayout(`
+      <h2 style="margin: 0 0 8px; font-size: 20px; font-weight: 700; color: #111827;">
+        Reset Your Password
+      </h2>
+      <p style="margin: 0 0 18px; font-size: 14px; color: #4b5563; line-height: 1.55;">
+        Hi <strong>${fullName || 'Customer'}</strong>, we received a request to reset your Rangoli Fashions account password. Click the button below to choose a new password (valid for 1 hour).
+      </p>
+      <div style="margin: 0 0 22px;">
+        <a href="${resetUrl}" style="display: inline-block; background-color: #003D2D; color: #ffffff; padding: 11px 22px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 600;">
+          Reset Password
+        </a>
+      </div>
+      <p style="margin: 0; font-size: 12px; color: #6b7280;">
+        If you did not request a password reset, you can safely ignore this email.
+      </p>
+    `);
+
+    await this.sendEmail({
+      to: [{ email, name: fullName || 'Customer' }],
+      subject: 'Password Reset Request — Rangoli Fashions',
+      htmlContent: html,
+    });
+  }
+
+  /**
+   * 5. Contact Form Inquiry Email to Store Owner
+   */
+  async sendContactInquiry(data: {
+    name: string;
+    email: string;
+    subject: string;
+    message: string;
+  }): Promise<boolean> {
+    const adminEmail = await this.getAdminAlertEmail();
+    if (!adminEmail) return false;
+
+    const html = this.wrapShopifyLayout(`
+      <div style="margin-bottom: 14px;">
+        <span style="display: inline-block; background-color: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; text-transform: uppercase;">
+          Contact Inquiry
+        </span>
+      </div>
+      <h2 style="margin: 0 0 12px; font-size: 18px; font-weight: 700; color: #111827;">
+        ${data.subject}
+      </h2>
+      <div style="background-color: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px 16px; font-size: 13px; color: #374151; margin-bottom: 16px;">
+        <div><strong>From:</strong> ${data.name} (${data.email})</div>
+      </div>
+      <div style="font-size: 14px; color: #1f2937; white-space: pre-line; line-height: 1.6;">
+        ${data.message}
+      </div>
+    `);
+
+    return this.sendEmail({
+      to: [{ email: adminEmail, name: 'Rangoli Fashions Support' }],
+      subject: `[Contact] ${data.subject} — from ${data.name}`,
+      htmlContent: html,
+    });
+  }
 }

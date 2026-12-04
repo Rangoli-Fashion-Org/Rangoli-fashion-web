@@ -49,8 +49,12 @@ export default function ContactPage() {
     ? `https://wa.me/${whatsappDigits.length === 10 ? `91${whatsappDigits}` : whatsappDigits}`
     : '';
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    await fetchApi('/settings/contact-inquiry', {
+      method: 'POST',
+      body: JSON.stringify({ name, email, subject, message }),
+    });
     setSent(true);
   };
 

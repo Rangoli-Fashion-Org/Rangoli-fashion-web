@@ -40,11 +40,11 @@ export class OrdersController {
     return this.ordersService.findOrderByNumber(orderNumber);
   }
 
-  @UseGuards(OptionalJwtAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Get(':id')
   findOrderById(
     @Param('id') orderId: string,
-    @CurrentUser('id') userId?: string,
+    @CurrentUser('id') userId: string,
     @CurrentUser('role') role?: UserRole,
   ) {
     const isAdmin =
