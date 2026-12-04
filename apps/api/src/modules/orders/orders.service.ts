@@ -100,7 +100,7 @@ export class OrdersService {
           shippingFee: new Prisma.Decimal(cart.shippingFee),
           discountAmount: new Prisma.Decimal(cart.discountAmount),
           totalAmount: new Prisma.Decimal(cart.total),
-          status: OrderStatus.PENDING,
+          status: dto.paymentMethod === PaymentMethod.COD ? OrderStatus.CONFIRMED : OrderStatus.PENDING,
           paymentStatus: PaymentStatus.PENDING,
           paymentMethod: dto.paymentMethod,
           notes: dto.notes || null,

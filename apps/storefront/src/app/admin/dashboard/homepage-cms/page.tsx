@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Eye, EyeOff, ArrowUp, ArrowDown, Edit3, X, ExternalLink, Sparkles, FolderTree } from 'lucide-react';
 import { fetchAdminApi } from '@/lib/admin-api';
 import { ImageDropzone } from '@/components/admin/ImageDropzone';
+import { useToast } from '@/context/ToastContext';
 
 interface PillarItem {
   title: string;
@@ -28,9 +29,9 @@ const DEFAULT_HALLMARK_CARDS: PillarItem[] = [
 const UNWANTED_SECTION_KEYS = ['announcement_bar', 'shop_by_collection', 'footer', 'newsletter_signup'];
 
 export default function HomepageCmsPage() {
+  const { toast } = useToast();
   const [sections, setSections] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [saveMsg, setSaveMsg] = useState('');
 
   // Editing modal state
   const [editingSection, setEditingSection] = useState<any | null>(null);
@@ -138,10 +139,11 @@ export default function HomepageCmsPage() {
     });
 
     if (res.success) {
-      setSaveMsg(`"${title}" content saved successfully!`);
+      toast.success(`"${title}" content saved successfully!`);
       setEditingSection(null);
       loadSections();
-      setTimeout(() => setSaveMsg(''), 3000);
+    } else {
+      toast.error(res.message || 'Failed to save section');
     }
     setIsSaving(false);
   };
@@ -153,8 +155,7 @@ export default function HomepageCmsPage() {
     });
     if (res.success) {
       setSections(sections.map((s) => (s.id === id ? { ...s, isVisible: !current } : s)));
-      setSaveMsg('Section visibility updated');
-      setTimeout(() => setSaveMsg(''), 2500);
+      toast.success('Section visibility updated!');
     }
   };
 
@@ -224,12 +225,6 @@ export default function HomepageCmsPage() {
           <ExternalLink size={12} />
         </Link>
       </div>
-
-      {saveMsg && (
-        <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-800 font-medium">
-          {saveMsg}
-        </div>
-      )}
 
       {/* Content Editor Modal / Card */}
       {editingSection && (

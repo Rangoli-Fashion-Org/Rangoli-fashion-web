@@ -5,15 +5,16 @@ import Image from 'next/image';
 import { Save, Upload } from 'lucide-react';
 import { fetchAdminApi } from '@/lib/admin-api';
 import { ImageDropzone } from '@/components/admin/ImageDropzone';
+import { useToast } from '@/context/ToastContext';
 
 export default function AdminAboutUsPage() {
+  const { toast } = useToast();
   const [heading, setHeading] = useState('Crafting Timeless Indian Elegance');
   const [brandStory, setBrandStory] = useState('');
   const [mission, setMission] = useState('');
   const [vision, setVision] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [isSaving, setIsSaving] = useState(false);
-  const [statusMsg, setStatusMsg] = useState('');
 
   useEffect(() => {
     fetchAdminApi<any>('/settings/about-content').then((res) => {
@@ -30,7 +31,6 @@ export default function AdminAboutUsPage() {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSaving(true);
-    setStatusMsg('');
 
     const res = await fetchAdminApi('/settings/admin/about-content', {
       method: 'PUT',
@@ -44,7 +44,9 @@ export default function AdminAboutUsPage() {
     });
 
     if (res.success) {
-      setStatusMsg('About Us content saved successfully in PostgreSQL');
+      toast.success('About Us content saved successfully!');
+    } else {
+      toast.error(res.message || 'Failed to save About Us content');
     }
     setIsSaving(false);
   };
@@ -55,12 +57,6 @@ export default function AdminAboutUsPage() {
         <h1 className="font-serif text-2xl font-semibold text-[#191714]">About Us Brand Story</h1>
         <p className="text-xs text-[#746D62] mt-0.5">Control the brand heritage, mission, vision and imagery on the storefront</p>
       </div>
-
-      {statusMsg && (
-        <div className="p-3 bg-green-50 border border-green-200 rounded-lg text-xs text-green-700 font-medium">
-          {statusMsg}
-        </div>
-      )}
 
       <form onSubmit={handleSave} className="bg-white p-6 sm:p-8 rounded-xl border border-[#E8DFD0] shadow-xs space-y-4 text-xs">
         <div>

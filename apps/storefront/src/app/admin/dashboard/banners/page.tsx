@@ -6,8 +6,10 @@ import { Plus, Edit2, Trash2, Eye, EyeOff, Sparkles, X, Check, ArrowRight } from
 import { fetchAdminApi } from '@/lib/admin-api';
 import { ImageDropzone } from '@/components/admin/ImageDropzone';
 import { DeleteConfirmModal } from '@/components/admin/DeleteConfirmModal';
+import { useToast } from '@/context/ToastContext';
 
 export default function AdminBannersPage() {
+  const { toast } = useToast();
   const [banners, setBanners] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
@@ -23,7 +25,6 @@ export default function AdminBannersPage() {
   const [displayOrder, setDisplayOrder] = useState(1);
   const [isActive, setIsActive] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [statusMsg, setStatusMsg] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -90,19 +91,18 @@ export default function AdminBannersPage() {
         method: 'PUT',
         body: JSON.stringify(payload),
       });
-      setStatusMsg('Banner updated successfully!');
+      toast.success('Banner updated successfully!');
     } else {
       await fetchAdminApi('/banners', {
         method: 'POST',
         body: JSON.stringify(payload),
       });
-      setStatusMsg('Banner created successfully!');
+      toast.success('Banner created successfully!');
     }
 
     setIsSubmitting(false);
     setIsEditing(false);
     loadBanners();
-    setTimeout(() => setStatusMsg(''), 3000);
   };
 
   const handleToggleActive = async (banner: any) => {
@@ -144,12 +144,6 @@ export default function AdminBannersPage() {
           <span>Add Hero Banner</span>
         </button>
       </div>
-
-      {statusMsg && (
-        <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-800 font-medium">
-          {statusMsg}
-        </div>
-      )}
 
       {/* Slide-in or Expandable Editor Form */}
       {isEditing && (

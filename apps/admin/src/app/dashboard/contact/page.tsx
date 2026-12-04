@@ -3,8 +3,10 @@
 import React, { useState, useEffect } from 'react';
 import { Save } from 'lucide-react';
 import { fetchAdminApi } from '../../../lib/api';
+import { useToast } from '@/context/ToastContext';
 
 export default function AdminContactPage() {
+  const { toast } = useToast();
   const [storeName, setStoreName] = useState('Rangoli Fashions');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -15,7 +17,6 @@ export default function AdminContactPage() {
   const [postalCode, setPostalCode] = useState('');
   const [businessHours, setBusinessHours] = useState('');
   const [isSaving, setIsSaving] = useState(false);
-  const [statusMsg, setStatusMsg] = useState('');
 
   useEffect(() => {
     fetchAdminApi<any>('/settings/contact-info').then((res) => {
@@ -37,7 +38,6 @@ export default function AdminContactPage() {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSaving(true);
-    setStatusMsg('');
 
     const res = await fetchAdminApi('/settings/admin/contact-info', {
       method: 'PUT',
@@ -55,7 +55,9 @@ export default function AdminContactPage() {
     });
 
     if (res.success) {
-      setStatusMsg('Contact and address information updated');
+      toast.success('Contact and address information updated!');
+    } else {
+      toast.error(res.message || 'Failed to update contact details');
     }
     setIsSaving(false);
   };
@@ -66,12 +68,6 @@ export default function AdminContactPage() {
         <h1 className="font-serif text-2xl font-semibold text-[#191714]">Contact &amp; Store Location</h1>
         <p className="text-xs text-[#746D62] mt-0.5">Edit store address, phone numbers, and operational hours</p>
       </div>
-
-      {statusMsg && (
-        <div className="p-3 bg-green-50 border border-green-200 rounded-lg text-xs text-green-700 font-medium">
-          {statusMsg}
-        </div>
-      )}
 
       <form onSubmit={handleSave} className="bg-white p-6 sm:p-8 rounded-xl border border-[#E8DFD0] shadow-xs space-y-4 text-xs">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
