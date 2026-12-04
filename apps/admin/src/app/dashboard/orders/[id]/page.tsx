@@ -22,12 +22,15 @@ export default function OrderDetailsPage({ params }: { params: { id: string } })
 
   const loadOrder = async () => {
     setIsLoading(true);
-    const res = await fetchAdminApi<any>(`/orders/${params.id}`);
+    setErrorMsg('');
+    const res = await fetchAdminApi<any>(`/orders/admin/${params.id}`);
     if (res.success && res.data) {
       setOrder(res.data);
       setStatus(res.data.status);
       setTrackingNumber(res.data.trackingNumber || '');
       setTrackingCourier(res.data.trackingCourier || '');
+    } else {
+      setErrorMsg(res.message || 'Order not found');
     }
     setIsLoading(false);
   };
@@ -80,8 +83,19 @@ export default function OrderDetailsPage({ params }: { params: { id: string } })
     }
   };
 
-  if (isLoading || !order) {
+  if (isLoading) {
     return <div className="p-12 text-center text-xs">Loading order details...</div>;
+  }
+
+  if (!order) {
+    return (
+      <div className="p-12 text-center space-y-3">
+        <p className="text-sm font-semibold text-red-600">{errorMsg || 'Order not found'}</p>
+        <Link href="/dashboard/orders" className="inline-block text-xs text-[#003D2D] underline">
+          ← Back to Orders
+        </Link>
+      </div>
+    );
   }
 
   const shippingAddr = order.shippingAddressJson || {};
