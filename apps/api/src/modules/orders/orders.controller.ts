@@ -45,8 +45,13 @@ export class OrdersController {
   findOrderById(
     @Param('id') orderId: string,
     @CurrentUser('id') userId?: string,
+    @CurrentUser('role') role?: UserRole,
   ) {
-    return this.ordersService.findOrderById(orderId, userId);
+    const isAdmin =
+      role === UserRole.SUPER_ADMIN ||
+      role === UserRole.ADMIN ||
+      role === UserRole.MANAGER;
+    return this.ordersService.findOrderById(orderId, isAdmin ? undefined : userId);
   }
 
   // Admin Endpoints
@@ -60,6 +65,13 @@ export class OrdersController {
     @Query('limit') limit?: string,
   ) {
     return this.ordersService.adminFindAll({ status, search, page, limit });
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MANAGER)
+  @Get('admin/:id')
+  adminFindOne(@Param('id') id: string) {
+    return this.ordersService.findOrderById(id);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
