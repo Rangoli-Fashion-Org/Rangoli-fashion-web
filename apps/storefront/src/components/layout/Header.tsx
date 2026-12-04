@@ -501,8 +501,7 @@ export const Header: React.FC = () => {
               {/* Case 3: Empty query - Trending & quick suggestions */}
               {!searchQuery.trim() && (
                 <div className="p-5 space-y-3 bg-white">
-                  <div className="flex items-center space-x-1.5 text-[11px] font-bold uppercase tracking-wider text-[#7A520C]">
-                    <Sparkles size={12} className="text-[#C9A34A]" />
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#7A520C]">
                     <span>Popular &amp; Trending Searches</span>
                   </div>
                   <div className="flex flex-wrap gap-2">

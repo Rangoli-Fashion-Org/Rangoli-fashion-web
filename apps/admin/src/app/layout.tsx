@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Inter, Playfair_Display } from 'next/font/google';
 import './globals.css';
 import { AdminAuthProvider } from '../context/AdminAuthContext';
+import { QueryProvider } from '../components/providers/QueryProvider';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -28,7 +29,9 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
       <body className="min-h-screen bg-[#F8F9FA] antialiased">
-        <AdminAuthProvider>{children}</AdminAuthProvider>
+        <QueryProvider>
+          <AdminAuthProvider>{children}</AdminAuthProvider>
+        </QueryProvider>
       </body>
     </html>
   );

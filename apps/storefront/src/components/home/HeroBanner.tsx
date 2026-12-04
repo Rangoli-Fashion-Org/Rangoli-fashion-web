@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { fetchApi } from '../../lib/api';
 import { getOptimizedImageUrl } from '../../lib/image';
@@ -17,33 +18,33 @@ interface BannerItem {
   ctaUrl: string;
 }
 
+const DEFAULT_BANNERS: BannerItem[] = [
+  {
+    id: '2eb1f108-a121-454e-a3bd-ecf067aa7c14',
+    title: 'Style for Every Occasion',
+    subtitle:
+      'Discover elegant and comfortable styles for everyday and special moments.',
+    desktopImageUrl:
+      'https://res.cloudinary.com/ijivdhjz/image/upload/v1794040395/banners/tv02v3lbcmbcotvbgtr8.png',
+    mobileImageUrl:
+      'https://res.cloudinary.com/ijivdhjz/image/upload/v1794227508/banners/mobile/etlpb34xbb12aiz4ds5l.png',
+    ctaText: 'Shop the Collection',
+    ctaUrl: '/shop',
+  },
+];
+
 export const HeroBanner: React.FC = () => {
-  const [banners, setBanners] = useState<BannerItem[]>([
-    {
-      id: '2eb1f108-a121-454e-a3bd-ecf067aa7c14',
-      title: 'Style for Every Occasion',
-      subtitle:
-        'Discover elegant and comfortable styles for everyday and special moments.',
-      desktopImageUrl:
-        'https://res.cloudinary.com/ijivdhjz/image/upload/v1794040395/banners/tv02v3lbcmbcotvbgtr8.png',
-      mobileImageUrl:
-        'https://res.cloudinary.com/ijivdhjz/image/upload/v1794227508/banners/mobile/etlpb34xbb12aiz4ds5l.png',
-      ctaText: 'Shop the Collection',
-      ctaUrl: '/shop',
+  const { data: banners = DEFAULT_BANNERS } = useQuery<BannerItem[]>({
+    queryKey: ['banners'],
+    queryFn: async () => {
+      const res = await fetchApi<BannerItem[]>('/banners');
+      return res.success && res.data && res.data.length > 0 ? res.data : DEFAULT_BANNERS;
     },
-  ]);
+  });
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
-
-  useEffect(() => {
-    fetchApi<BannerItem[]>('/banners').then((res) => {
-      if (res.success && res.data && res.data.length > 0) {
-        setBanners(res.data);
-      }
-    });
-  }, []);
 
   // Auto-advance slides every 6 seconds when not hovered and multiple banners exist
   useEffect(() => {

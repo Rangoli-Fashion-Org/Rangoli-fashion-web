@@ -1,33 +1,28 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
+import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { Search, Eye } from 'lucide-react';
 import { fetchAdminApi } from '../../../lib/api';
 import { formatINR } from '@rangoli/validation';
 
 export default function AdminOrdersPage() {
-  const [orders, setOrders] = useState<any[]>([]);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
-  const [isLoading, setIsLoading] = useState(true);
 
-  const loadOrders = async () => {
-    setIsLoading(true);
-    const params = new URLSearchParams();
-    if (search) params.set('search', search);
-    if (statusFilter) params.set('status', statusFilter);
+  const { data: orders = [], isLoading } = useQuery<any[]>({
+    queryKey: ['admin', 'orders', { search, statusFilter }],
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      if (search) params.set('search', search);
+      if (statusFilter) params.set('status', statusFilter);
 
-    const res = await fetchAdminApi<any[]>(`/orders/admin/list?${params.toString()}`);
-    if (res.success && res.data) {
-      setOrders(res.data);
-    }
-    setIsLoading(false);
-  };
-
-  useEffect(() => {
-    loadOrders();
-  }, [search, statusFilter]);
+      const res = await fetchAdminApi<any[]>(`/orders/admin/list?${params.toString()}`);
+      return res.success && res.data ? res.data : [];
+    },
+    placeholderData: keepPreviousData,
+  });
 
   return (
     <div className="space-y-6">

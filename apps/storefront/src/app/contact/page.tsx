@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Mail, Phone, MapPin, Clock, MessageSquare, Send } from 'lucide-react';
 import { fetchApi } from '../../lib/api';
 
@@ -23,15 +24,14 @@ export default function ContactPage() {
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
   const [sent, setSent] = useState(false);
-  const [contact, setContact] = useState<ContactInfo | null>(null);
 
-  useEffect(() => {
-    fetchApi<ContactInfo>('/settings/contact-info').then((res) => {
-      if (res.success && res.data) {
-        setContact(res.data);
-      }
-    });
-  }, []);
+  const { data: contact = null } = useQuery<ContactInfo | null>({
+    queryKey: ['settings', 'contact-info'],
+    queryFn: async () => {
+      const res = await fetchApi<ContactInfo>('/settings/contact-info');
+      return res.success && res.data ? res.data : null;
+    },
+  });
 
   const formattedAddress = contact
     ? [contact.address, contact.city, contact.state, contact.postalCode, contact.country || 'India']

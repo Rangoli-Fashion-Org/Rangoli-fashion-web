@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
+import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, ChevronLeft, ChevronRight, Award } from 'lucide-react';
 import { ProductCard } from '../product/ProductCard';
 import { fetchApi } from '../../lib/api';
@@ -74,27 +75,25 @@ const DEFAULT_BEST_SELLERS = [
 ];
 
 export const BestSellers: React.FC = () => {
-  const [products, setProducts] = useState<any[]>(DEFAULT_BEST_SELLERS);
   const [pageIndex, setPageIndex] = useState(0);
 
-  useEffect(() => {
-    // Attempt to fetch best-sellers endpoint; fallback to popular products if unavailable
-    fetchApi<any[]>('/products/best-sellers?limit=8').then((res) => {
+  const { data: products = DEFAULT_BEST_SELLERS } = useQuery<any[]>({
+    queryKey: ['products', 'best-sellers', 8],
+    queryFn: async () => {
+      const res = await fetchApi<any[]>('/products/best-sellers?limit=8');
       if (res.success && res.data && res.data.length > 0) {
-        setProducts(res.data);
-      } else {
-        // Fallback query to general products sorted by popularity
-        fetchApi<any>('/products?sort=popularity&limit=8').then((prodRes) => {
-          if (prodRes.success && prodRes.data) {
-            const list = Array.isArray(prodRes.data) ? prodRes.data : prodRes.data.data;
-            if (list && list.length > 0) {
-              setProducts(list);
-            }
-          }
-        });
+        return res.data;
       }
-    });
-  }, []);
+      const prodRes = await fetchApi<any>('/products?sort=popularity&limit=8');
+      if (prodRes.success && prodRes.data) {
+        const list = Array.isArray(prodRes.data) ? prodRes.data : prodRes.data.data;
+        if (list && list.length > 0) {
+          return list;
+        }
+      }
+      return DEFAULT_BEST_SELLERS;
+    },
+  });
 
   const itemsPerPage = 4;
   const totalPages = Math.max(1, Math.ceil(products.length / itemsPerPage));

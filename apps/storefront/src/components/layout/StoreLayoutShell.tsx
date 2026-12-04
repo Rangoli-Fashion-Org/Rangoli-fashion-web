@@ -7,6 +7,7 @@ import { CartProvider } from '../../context/CartContext';
 import { WishlistProvider } from '../../context/WishlistContext';
 import { AdminAuthProvider } from '../../context/AdminAuthContext';
 import { ToastProvider } from '../../context/ToastContext';
+import { QueryProvider } from '../providers/QueryProvider';
 import { Header } from './Header';
 import { Footer } from './Footer';
 import { CartDrawer } from '../cart/CartDrawer';
@@ -18,30 +19,34 @@ export const StoreLayoutShell: React.FC<{ children: React.ReactNode }> = ({ chil
 
   if (isAdminRoute) {
     return (
-      <AdminAuthProvider>
-        <ToastProvider>
-          <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#191714]">
-            {children}
-          </div>
-        </ToastProvider>
-      </AdminAuthProvider>
+      <QueryProvider>
+        <AdminAuthProvider>
+          <ToastProvider>
+            <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#191714]">
+              {children}
+            </div>
+          </ToastProvider>
+        </AdminAuthProvider>
+      </QueryProvider>
     );
   }
 
   return (
-    <AuthProvider>
-      <WishlistProvider>
-        <CartProvider>
-          <ToastProvider>
-            <Header />
-            <main className="flex-1">{children}</main>
-            <Footer />
-            <CartDrawer />
-            <FloatingWhatsApp />
-          </ToastProvider>
-        </CartProvider>
-      </WishlistProvider>
-    </AuthProvider>
+    <QueryProvider>
+      <AuthProvider>
+        <WishlistProvider>
+          <CartProvider>
+            <ToastProvider>
+              <Header />
+              <main className="flex-1">{children}</main>
+              <Footer />
+              <CartDrawer />
+              <FloatingWhatsApp />
+            </ToastProvider>
+          </CartProvider>
+        </WishlistProvider>
+      </AuthProvider>
+    </QueryProvider>
   );
 };
 

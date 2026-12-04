@@ -1,27 +1,24 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useQuery } from '@tanstack/react-query';
 import { ArrowRight } from 'lucide-react';
 import { fetchApi } from '../../lib/api';
 import { getOptimizedImageUrl } from '../../lib/image';
 
 export const FestiveBanner: React.FC = () => {
-  const [sectionData, setSectionData] = useState<any>(null);
-  const [isVisible, setIsVisible] = useState(true);
+  const { data: sections } = useQuery<any[]>({
+    queryKey: ['homepage', 'sections'],
+    queryFn: async () => {
+      const res = await fetchApi<any[]>('/homepage/sections');
+      return res.success && res.data ? res.data : [];
+    },
+  });
 
-  useEffect(() => {
-    fetchApi<any[]>('/homepage/sections').then((res) => {
-      if (res.success && res.data) {
-        const festive = res.data.find((s: any) => s.sectionKey === 'festive_edit');
-        if (festive) {
-          setIsVisible(festive.isVisible);
-          setSectionData(festive);
-        }
-      }
-    });
-  }, []);
+  const sectionData = sections?.find((s: any) => s.sectionKey === 'festive_edit') ?? null;
+  const isVisible = sectionData ? sectionData.isVisible : true;
 
   if (!isVisible) {
     return null;

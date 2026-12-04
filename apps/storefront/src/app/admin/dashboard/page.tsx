@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import Link from 'next/link';
+import { useQuery } from '@tanstack/react-query';
 import {
   TrendingUp,
   ShoppingCart,
@@ -16,17 +17,13 @@ import { fetchAdminApi } from '@/lib/admin-api';
 import { formatINR } from '@rangoli/validation';
 
 export default function DashboardOverviewPage() {
-  const [stats, setStats] = useState<any>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    fetchAdminApi<any>('/admin/dashboard/stats').then((res) => {
-      if (res.success && res.data) {
-        setStats(res.data);
-      }
-      setIsLoading(false);
-    });
-  }, []);
+  const { data: stats = null, isLoading } = useQuery<any>({
+    queryKey: ['admin', 'stats'],
+    queryFn: async () => {
+      const res = await fetchAdminApi<any>('/admin/dashboard/stats');
+      return res.success && res.data ? res.data : null;
+    },
+  });
 
   if (isLoading) {
     return (

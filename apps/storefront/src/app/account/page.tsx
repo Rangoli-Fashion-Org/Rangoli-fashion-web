@@ -353,8 +353,7 @@ export default function AccountDashboardPage() {
               </div>
 
               <div className="space-y-1">
-                <div className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full bg-[#C9A34A]/25 border border-[#C9A34A]/50 text-[#E5C158] text-[9px] sm:text-[10px] font-bold uppercase tracking-widest">
-                  <Sparkles size={11} className="text-[#E5C158]" />
+                <div className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#C9A34A]/25 border border-[#C9A34A]/50 text-[#E5C158] text-[9px] sm:text-[10px] font-bold uppercase tracking-widest">
                   <span>Rangoli Royal Patron</span>
                 </div>
                 <h1 className="font-serif text-2xl sm:text-3xl md:text-4xl font-semibold text-[#FFF8ED] tracking-tight">

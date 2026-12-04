@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import Image from 'next/image';
-import { Gem, Sparkles, Feather, Award, Crown, Scissors, Heart } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { Gem, Feather, Award, Crown, Scissors, Heart } from 'lucide-react';
 import { fetchApi } from '../../lib/api';
 import { getOptimizedImageUrl } from '../../lib/image';
 
@@ -16,7 +17,7 @@ const pillarIcons = [
 const hallmarkIcons = [
   <Crown key="0" className="w-6 h-6 text-[#C9A34A]" />,
   <Feather key="1" className="w-6 h-6 text-[#C9A34A]" />,
-  <Sparkles key="2" className="w-6 h-6 text-[#C9A34A]" />,
+  <Award key="2" className="w-6 h-6 text-[#C9A34A]" />,
   <Heart key="3" className="w-6 h-6 text-[#C9A34A]" />,
 ];
 
@@ -60,16 +61,14 @@ const defaultHallmarks = [
 
 /* 1. WHY CHOOSE RANGOLI (EMERALD SECTION) */
 export const WhyChooseRangoli: React.FC = () => {
-  const [whyChooseSection, setWhyChooseSection] = useState<any>(null);
-
-  useEffect(() => {
-    fetchApi<any[]>('/homepage/sections').then((res) => {
-      if (res.success && res.data) {
-        const whySec = res.data.find((s: any) => s.sectionKey === 'why_choose_us');
-        if (whySec) setWhyChooseSection(whySec);
-      }
-    });
-  }, []);
+  const { data: sections = [] } = useQuery<any[]>({
+    queryKey: ['homepage', 'sections'],
+    queryFn: async () => {
+      const res = await fetchApi<any[]>('/homepage/sections');
+      return res.success && res.data ? res.data : [];
+    },
+  });
+  const whyChooseSection = sections.find((s: any) => s.sectionKey === 'why_choose_us') ?? null;
 
   const showWhyChoose = whyChooseSection ? whyChooseSection.isVisible : true;
   const whyChooseTitle = whyChooseSection?.title || 'Why Choose Rangoli';
@@ -134,16 +133,14 @@ export const WhyChooseRangoli: React.FC = () => {
 
 /* 2. THE RANGOLI HALLMARK */
 export const RangoliHallmark: React.FC = () => {
-  const [hallmarkSection, setHallmarkSection] = useState<any>(null);
-
-  useEffect(() => {
-    fetchApi<any[]>('/homepage/sections').then((res) => {
-      if (res.success && res.data) {
-        const hallSec = res.data.find((s: any) => s.sectionKey === 'brand_benefits');
-        if (hallSec) setHallmarkSection(hallSec);
-      }
-    });
-  }, []);
+  const { data: sections = [] } = useQuery<any[]>({
+    queryKey: ['homepage', 'sections'],
+    queryFn: async () => {
+      const res = await fetchApi<any[]>('/homepage/sections');
+      return res.success && res.data ? res.data : [];
+    },
+  });
+  const hallmarkSection = sections.find((s: any) => s.sectionKey === 'brand_benefits') ?? null;
 
   const showHallmark = hallmarkSection ? hallmarkSection.isVisible : true;
   const hallmarkBadge =

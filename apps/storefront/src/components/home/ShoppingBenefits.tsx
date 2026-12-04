@@ -1,26 +1,25 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Truck, RotateCcw, ShieldCheck, Award } from 'lucide-react';
 import { fetchApi } from '../../lib/api';
 import { formatINR } from '@rangoli/validation';
 
 export const ShoppingBenefits: React.FC = () => {
-  const [returnDays, setReturnDays] = useState<string>('7');
-  const [freeThreshold, setFreeThreshold] = useState<number>(0);
+  const { data: publicSettings } = useQuery<Record<string, string>>({
+    queryKey: ['settings', 'public'],
+    queryFn: async () => {
+      const res = await fetchApi<Record<string, string>>('/settings/public');
+      return res.success && res.data ? res.data : {};
+    },
+  });
 
-  useEffect(() => {
-    fetchApi<Record<string, string>>('/settings/public').then((res) => {
-      if (res.success && res.data) {
-        if (res.data.return_policy_days) {
-          setReturnDays(res.data.return_policy_days);
-        }
-        if (res.data.free_shipping_threshold !== undefined) {
-          setFreeThreshold(Math.max(0, Number(res.data.free_shipping_threshold) || 0));
-        }
-      }
-    });
-  }, []);
+  const returnDays = publicSettings?.return_policy_days || '7';
+  const freeThreshold =
+    publicSettings?.free_shipping_threshold !== undefined
+      ? Math.max(0, Number(publicSettings.free_shipping_threshold) || 0)
+      : 0;
 
   const benefits = [
     {

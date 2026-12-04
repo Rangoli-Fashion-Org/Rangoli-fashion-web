@@ -1,10 +1,12 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, Plus, Minus, History } from 'lucide-react';
 import { fetchAdminApi } from '@/lib/admin-api';
 
 export default function AdminInventoryPage() {
+  const queryClient = useQueryClient();
   const [summary, setSummary] = useState<any>(null);
   const [movements, setMovements] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -53,6 +55,8 @@ export default function AdminInventoryPage() {
 
     setAdjustingItem(null);
     setAdjustmentQty(0);
+    queryClient.invalidateQueries({ queryKey: ['admin', 'products'] });
+    queryClient.invalidateQueries({ queryKey: ['admin', 'stats'] });
     loadData();
   };
 

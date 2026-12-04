@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Plus, Trash2 } from 'lucide-react';
 import { fetchAdminApi } from '@/lib/admin-api';
 import { SmartProductAutoFill, ParsedProductData } from '@/components/admin/SmartProductAutoFill';
@@ -10,6 +11,7 @@ import { ProductImageDropzone, ProductImageItem } from '@/components/admin/Produ
 
 export default function NewProductPage() {
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const [categories, setCategories] = useState<any[]>([]);
   const [collections, setCollections] = useState<any[]>([]);
@@ -139,6 +141,9 @@ export default function NewProductPage() {
     });
 
     if (res.success) {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'products'] });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'stats'] });
+      queryClient.invalidateQueries({ queryKey: ['products'] });
       router.push('/admin/dashboard/products');
     } else {
       setError(res.message || 'Failed to create product');

@@ -3,6 +3,7 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { Filter, ChevronDown, SlidersHorizontal, X } from 'lucide-react';
 import { ProductCard } from '../../components/product/ProductCard';
 import { fetchApi } from '../../lib/api';
@@ -14,11 +15,6 @@ function ShopContent() {
   const searchParam = searchParams.get('search') || '';
   const filterParam = searchParams.get('filter') || '';
 
-  const [products, setProducts] = useState<any[]>([]);
-  const [categories, setCategories] = useState<any[]>([]);
-  const [collections, setCollections] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-
   // Filter States
   const [selectedCategory, setSelectedCategory] = useState(categoryParam);
   const [selectedCollection, setSelectedCollection] = useState(collectionParam);
@@ -29,48 +25,68 @@ function ShopContent() {
 
   // Pagination
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalProducts, setTotalProducts] = useState(0);
 
   useEffect(() => {
     setSelectedCategory(categoryParam);
     setSelectedCollection(collectionParam);
   }, [categoryParam, collectionParam]);
 
-  useEffect(() => {
-    fetchApi<any[]>('/categories').then((res) => {
-      if (res.success && res.data) setCategories(res.data);
-    });
-    fetchApi<any[]>('/collections').then((res) => {
-      if (res.success && res.data) setCollections(res.data);
-    });
-  }, []);
+  const { data: categories = [] } = useQuery<any[]>({
+    queryKey: ['categories'],
+    queryFn: async () => {
+      const res = await fetchApi<any[]>('/categories');
+      return res.success && res.data ? res.data : [];
+    },
+  });
 
-  useEffect(() => {
-    setIsLoading(true);
-    const query = new URLSearchParams();
-    if (selectedCategory) query.set('category', selectedCategory);
-    if (selectedCollection) query.set('collection', selectedCollection);
-    if (searchParam) query.set('search', searchParam);
-    if (selectedSort) query.set('sort', selectedSort);
-    if (selectedSize) query.set('size', selectedSize);
-    if (inStockOnly) query.set('inStock', 'true');
-    query.set('page', page.toString());
-    query.set('limit', '12');
+  const { data: collections = [] } = useQuery<any[]>({
+    queryKey: ['collections'],
+    queryFn: async () => {
+      const res = await fetchApi<any[]>('/collections');
+      return res.success && res.data ? res.data : [];
+    },
+  });
 
-    fetchApi<any[]>(`/products?${query.toString()}`).then((res) => {
+  const { data: productsData, isLoading } = useQuery<{ items: any[]; totalPages: number; totalProducts: number }>({
+    queryKey: [
+      'products',
+      {
+        category: selectedCategory,
+        collection: selectedCollection,
+        search: searchParam,
+        sort: selectedSort,
+        size: selectedSize,
+        inStock: inStockOnly,
+        page,
+      },
+    ],
+    queryFn: async () => {
+      const query = new URLSearchParams();
+      if (selectedCategory) query.set('category', selectedCategory);
+      if (selectedCollection) query.set('collection', selectedCollection);
+      if (searchParam) query.set('search', searchParam);
+      if (selectedSort) query.set('sort', selectedSort);
+      if (selectedSize) query.set('size', selectedSize);
+      if (inStockOnly) query.set('inStock', 'true');
+      query.set('page', page.toString());
+      query.set('limit', '12');
+
+      const res = await fetchApi<any[]>(`/products?${query.toString()}`);
       if (res.success && res.data) {
-        setProducts(res.data);
-        if (res.meta) {
-          setTotalPages(res.meta.totalPages || 1);
-          setTotalProducts(res.meta.total || res.data.length);
-        }
-      } else {
-        setProducts([]);
+        return {
+          items: res.data,
+          totalPages: res.meta?.totalPages || 1,
+          totalProducts: res.meta?.total || res.data.length,
+        };
       }
-      setIsLoading(false);
-    });
-  }, [selectedCategory, selectedCollection, searchParam, selectedSort, selectedSize, inStockOnly, page]);
+      return { items: [], totalPages: 1, totalProducts: 0 };
+    },
+    placeholderData: keepPreviousData,
+  });
+
+  const products = productsData?.items ?? [];
+  const totalPages = productsData?.totalPages ?? 1;
+  const totalProducts = productsData?.totalProducts ?? 0;
 
   const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 

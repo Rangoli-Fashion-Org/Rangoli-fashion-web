@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useQuery } from '@tanstack/react-query';
 import {
   Feather,
   ArrowRight,
@@ -42,17 +43,13 @@ function GoldOrnament({ className = '' }: { className?: string }) {
 }
 
 export default function AboutPage() {
-  const [data, setData] = useState<AboutData | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    fetchApi<AboutData>('/settings/about-content').then((res: { success: boolean; data: AboutData }) => {
-      if (res.success && res.data) {
-        setData(res.data);
-      }
-      setIsLoading(false);
-    });
-  }, []);
+  const { data = null, isLoading } = useQuery<AboutData | null>({
+    queryKey: ['settings', 'about-content'],
+    queryFn: async () => {
+      const res = await fetchApi<AboutData>('/settings/about-content');
+      return res.success && res.data ? res.data : null;
+    },
+  });
 
   const heading = data?.heading || 'Crafting Timeless Indian Elegance';
   const brandStory =
