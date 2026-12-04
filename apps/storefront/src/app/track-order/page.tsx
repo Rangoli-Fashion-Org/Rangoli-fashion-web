@@ -52,7 +52,6 @@ function TrackOrderContent() {
   const getStepIndex = (status: string) => {
     switch (status) {
       case 'PENDING':
-        return -1;
       case 'CONFIRMED':
         return 0;
       case 'PROCESSING':
@@ -63,7 +62,7 @@ function TrackOrderContent() {
       case 'DELIVERED':
         return 3;
       default:
-        return -1;
+        return 0;
     }
   };
 

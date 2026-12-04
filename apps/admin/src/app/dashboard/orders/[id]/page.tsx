@@ -6,8 +6,10 @@ import Image from 'next/image';
 import { ArrowLeft, Truck, CheckCircle2, ShieldCheck, User, MapPin, RefreshCw } from 'lucide-react';
 import { fetchAdminApi } from '../../../../lib/api';
 import { formatINR } from '@rangoli/validation';
+import { useToast } from '@/context/ToastContext';
 
 export default function OrderDetailsPage({ params }: { params: { id: string } }) {
+  const { toast } = useToast();
   const [order, setOrder] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -17,7 +19,6 @@ export default function OrderDetailsPage({ params }: { params: { id: string } })
   const [trackingCourier, setTrackingCourier] = useState('');
   const [isUpdating, setIsUpdating] = useState(false);
   const [isSyncingPayment, setIsSyncingPayment] = useState(false);
-  const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
   const loadOrder = async () => {
@@ -26,7 +27,13 @@ export default function OrderDetailsPage({ params }: { params: { id: string } })
     const res = await fetchAdminApi<any>(`/orders/admin/${params.id}`);
     if (res.success && res.data) {
       setOrder(res.data);
-      setStatus(res.data.status);
+      const normalizedStatus =
+        res.data.status === 'PENDING'
+          ? 'CONFIRMED'
+          : res.data.status === 'OUT_FOR_DELIVERY'
+          ? 'SHIPPED'
+          : res.data.status;
+      setStatus(normalizedStatus);
       setTrackingNumber(res.data.trackingNumber || '');
       setTrackingCourier(res.data.trackingCourier || '');
     } else {
@@ -42,7 +49,6 @@ export default function OrderDetailsPage({ params }: { params: { id: string } })
   const handleUpdateStatus = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsUpdating(true);
-    setSuccessMsg('');
 
     const res = await fetchAdminApi(`/orders/admin/${params.id}/status`, {
       method: 'PUT',
@@ -54,30 +60,30 @@ export default function OrderDetailsPage({ params }: { params: { id: string } })
     });
 
     if (res.success) {
-      setSuccessMsg('Order status and shipping details updated successfully');
+      toast.success('Order status and shipping details updated!');
       loadOrder();
+    } else {
+      toast.error(res.message || 'Failed to update order status');
     }
     setIsUpdating(false);
   };
 
   const handleSyncRazorpay = async () => {
     setIsSyncingPayment(true);
-    setSuccessMsg('');
-    setErrorMsg('');
     try {
       const res = await fetchAdminApi<any>(`/payments/razorpay/sync/${params.id}`, {
         method: 'POST',
       });
       if (res.success && res.data?.synced) {
-        setSuccessMsg(res.data.message || 'Payment synced with Razorpay and order confirmed!');
+        toast.success(res.data.message || 'Payment synced with Razorpay and order confirmed!');
         loadOrder();
       } else if (res.success && !res.data?.synced) {
-        setErrorMsg(res.data?.message || 'No captured payment found in Razorpay for this order yet.');
+        toast.info(res.data?.message || 'No captured payment found in Razorpay for this order yet.');
       } else {
-        setErrorMsg(res.message || 'Failed to sync payment with Razorpay');
+        toast.error(res.message || 'Failed to sync payment with Razorpay');
       }
     } catch (err: any) {
-      setErrorMsg(err?.message || 'Failed to sync payment with Razorpay');
+      toast.error(err?.message || 'Failed to sync payment with Razorpay');
     } finally {
       setIsSyncingPayment(false);
     }
@@ -115,18 +121,6 @@ export default function OrderDetailsPage({ params }: { params: { id: string } })
           </p>
         </div>
       </div>
-
-      {successMsg && (
-        <div className="p-4 bg-green-50 border border-green-200 rounded-lg text-xs text-green-700 font-medium">
-          {successMsg}
-        </div>
-      )}
-
-      {errorMsg && (
-        <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800 font-medium">
-          {errorMsg}
-        </div>
-      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column: Items & Customer Details */}
@@ -221,37 +215,39 @@ export default function OrderDetailsPage({ params }: { params: { id: string } })
                 onChange={(e) => setStatus(e.target.value)}
                 className="w-full border border-[#E8DFD0] rounded-md p-2.5 font-semibold text-[#003D2D]"
               >
-                <option value="PENDING">PENDING</option>
-                <option value="CONFIRMED">CONFIRMED</option>
-                <option value="PROCESSING">PROCESSING</option>
-                <option value="SHIPPED">SHIPPED</option>
-                <option value="OUT_FOR_DELIVERY">OUT FOR DELIVERY</option>
-                <option value="DELIVERED">DELIVERED</option>
-                <option value="CANCELLED">CANCELLED</option>
+                <option value="CONFIRMED">Confirmed</option>
+                <option value="PROCESSING">Processing</option>
+                <option value="SHIPPED">Shipped</option>
+                <option value="DELIVERED">Delivered</option>
+                <option value="CANCELLED">Cancelled</option>
               </select>
             </div>
 
-            <div>
-              <label className="block text-[#746D62] mb-1 font-medium">Shipping Courier Name</label>
-              <input
-                type="text"
-                placeholder="e.g. Blue Dart, Delhivery, DTDC"
-                value={trackingCourier}
-                onChange={(e) => setTrackingCourier(e.target.value)}
-                className="w-full border border-[#E8DFD0] rounded-md p-2.5 text-[#191714]"
-              />
-            </div>
+            {status === 'SHIPPED' && (
+              <>
+                <div>
+                  <label className="block text-[#746D62] mb-1 font-medium">Shipping Courier Name</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Blue Dart, Delhivery, DTDC"
+                    value={trackingCourier}
+                    onChange={(e) => setTrackingCourier(e.target.value)}
+                    className="w-full border border-[#E8DFD0] rounded-md p-2.5 text-[#191714]"
+                  />
+                </div>
 
-            <div>
-              <label className="block text-[#746D62] mb-1 font-medium">Tracking Reference Number</label>
-              <input
-                type="text"
-                placeholder="e.g. AWB-9876543210"
-                value={trackingNumber}
-                onChange={(e) => setTrackingNumber(e.target.value)}
-                className="w-full border border-[#E8DFD0] rounded-md p-2.5 font-mono text-[#191714]"
-              />
-            </div>
+                <div>
+                  <label className="block text-[#746D62] mb-1 font-medium">Tracking Reference Number</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. AWB-9876543210"
+                    value={trackingNumber}
+                    onChange={(e) => setTrackingNumber(e.target.value)}
+                    className="w-full border border-[#E8DFD0] rounded-md p-2.5 font-mono text-[#191714]"
+                  />
+                </div>
+              </>
+            )}
 
             <button
               type="submit"
