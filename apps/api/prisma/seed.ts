@@ -45,7 +45,7 @@ async function main() {
     { key: 'return_policy_text', value: 'Hassle-free 7-day returns on unworn items with original tags and packaging.', group: SettingGroup.POLICY },
     { key: 'terms_and_conditions', value: 'Welcome to Rangoli Fashions. By shopping with us, you agree to our terms of service.', group: SettingGroup.POLICY },
     { key: 'privacy_policy', value: 'Rangoli Fashions respects your privacy and protects your personal information with industry-standard encryption.', group: SettingGroup.POLICY },
-    { key: 'cod_enabled', value: 'true', group: SettingGroup.PAYMENT },
+    { key: 'cod_enabled', value: 'false', group: SettingGroup.PAYMENT },
     { key: 'razorpay_enabled', value: 'true', group: SettingGroup.PAYMENT },
   ];
 
@@ -85,14 +85,14 @@ async function main() {
     await prisma.contactInformation.create({
       data: {
         storeName: 'Rangoli Fashions',
-        email: 'support@rangolifashions.com',
-        phone: '+91 98765 43210',
-        whatsapp: '+91 98765 43210',
-        address: '42, Silk Heritage Lane, Fashion District',
-        city: 'Jaipur',
-        state: 'Rajasthan',
+        email: 'Rangolifashions.in@gmail.com',
+        phone: '+91 9526665005',
+        whatsapp: '+91 9526665005',
+        address: 'Kakkattil',
+        city: 'Kozhikode',
+        state: 'Kerala',
         country: 'India',
-        postalCode: '302001',
+        postalCode: '673507',
         businessHours: 'Mon - Sat: 10:00 AM - 8:00 PM IST',
       },
     });
@@ -104,7 +104,7 @@ async function main() {
     { platform: 'Instagram', url: 'https://instagram.com/rangolifashions', icon: 'instagram', displayOrder: 1 },
     { platform: 'Facebook', url: 'https://facebook.com/rangolifashions', icon: 'facebook', displayOrder: 2 },
     { platform: 'YouTube', url: 'https://youtube.com/rangolifashions', icon: 'youtube', displayOrder: 3 },
-    { platform: 'WhatsApp', url: 'https://wa.me/919876543210', icon: 'whatsapp', displayOrder: 4 },
+    { platform: 'WhatsApp', url: 'https://wa.me/919526665005', icon: 'whatsapp', displayOrder: 4 },
   ];
 
   for (const sl of socialLinks) {

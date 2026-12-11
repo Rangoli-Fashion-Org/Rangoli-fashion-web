@@ -7,87 +7,20 @@ import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { ProductCard } from '../product/ProductCard';
 import { fetchApi } from '../../lib/api';
 
-const DEFAULT_NEW_ARRIVALS = [
-  {
-    id: 'na-1',
-    name: 'Handcrafted Banarasi Raw Silk Saree',
-    slug: 'handcrafted-banarasi-raw-silk-saree',
-    regularPrice: 7299,
-    salePrice: 5899,
-    discountPercentage: 19,
-    isNewArrival: true,
-    averageRating: 4.9,
-    reviewCount: 18,
-    images: [
-      {
-        url: 'https://res.cloudinary.com/ijivdhjz/image/upload/v1794044221/categories/tqr5ayqaxciykqickcre.png',
-        isPrimary: true,
-      },
-    ],
-  },
-  {
-    id: 'na-2',
-    name: 'Embroidered Kashmiri Tilla Velvet Suit',
-    slug: 'embroidered-kashmiri-tilla-velvet-suit',
-    regularPrice: 6499,
-    salePrice: 5199,
-    discountPercentage: 20,
-    isNewArrival: true,
-    averageRating: 4.8,
-    reviewCount: 24,
-    images: [
-      {
-        url: 'https://res.cloudinary.com/ijivdhjz/image/upload/v1794044984/categories/p74heoman1gxeciylnzu.png',
-        isPrimary: true,
-      },
-    ],
-  },
-  {
-    id: 'na-3',
-    name: 'Mirror-Work Festive Flare Lehenga Set',
-    slug: 'mirror-work-festive-flare-lehenga-set',
-    regularPrice: 14500,
-    salePrice: 11999,
-    discountPercentage: 17,
-    isNewArrival: true,
-    averageRating: 5.0,
-    reviewCount: 31,
-    images: [
-      {
-        url: 'https://res.cloudinary.com/ijivdhjz/image/upload/v1794045186/categories/chowyzvouiqak6fko8dj.png',
-        isPrimary: true,
-      },
-    ],
-  },
-  {
-    id: 'na-4',
-    name: 'Mulberry Silk Floral Embroidered Kurti',
-    slug: 'mulberry-silk-floral-embroidered-kurti',
-    regularPrice: 3499,
-    salePrice: 2699,
-    discountPercentage: 22,
-    isNewArrival: true,
-    averageRating: 4.7,
-    reviewCount: 15,
-    images: [
-      {
-        url: 'https://res.cloudinary.com/ijivdhjz/image/upload/v1794045263/categories/iedqnkdzhaepjug2xpax.png',
-        isPrimary: true,
-      },
-    ],
-  },
-];
-
 export const NewArrivals: React.FC = () => {
   const [pageIndex, setPageIndex] = useState(0);
 
-  const { data: products = DEFAULT_NEW_ARRIVALS, isLoading } = useQuery<any[]>({
+  const { data: products = [], isLoading } = useQuery<any[]>({
     queryKey: ['products', 'new-arrivals', 8],
     queryFn: async () => {
       const res = await fetchApi<any[]>('/products/new-arrivals?limit=8');
-      return res.success && res.data && res.data.length > 0 ? res.data : DEFAULT_NEW_ARRIVALS;
+      return res.success && res.data && res.data.length > 0 ? res.data : [];
     },
   });
+
+  if (!isLoading && products.length === 0) {
+    return null;
+  }
 
   const itemsPerPage = 4;
   const totalPages = Math.max(1, Math.ceil(products.length / itemsPerPage));
@@ -113,7 +46,7 @@ export const NewArrivals: React.FC = () => {
         <div className="flex flex-col items-center justify-center text-center mb-6 sm:mb-9 space-y-1.5 sm:space-y-2">
           <div className="inline-flex items-center space-x-1.5 sm:space-x-2 px-3 sm:px-4 py-1 rounded-full bg-[#F4E6CF] border border-[#C9A34A]/50 text-[#7A520C] text-[9px] sm:text-xs font-bold uppercase tracking-widest shadow-2xs">
             <span>✦</span>
-            <span>Fresh Off The Loom</span>
+            <span>Fresh Arrivals</span>
             <span>✦</span>
           </div>
 
@@ -122,7 +55,7 @@ export const NewArrivals: React.FC = () => {
           </h2>
 
           <p className="text-[11px] sm:text-sm text-[#746D62] max-w-md sm:max-w-lg px-2">
-            Our latest hand-picked silhouettes, celebratory palettes, and breathable festive luxury.
+            Our latest hand-picked kurti sets, cotton co-ords, and breathable everyday styles.
           </p>
         </div>
 

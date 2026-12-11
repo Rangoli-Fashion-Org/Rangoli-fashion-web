@@ -18,6 +18,10 @@ export class OrdersService {
   ) {}
 
   async createOrder(userId: string | undefined, dto: CreateOrderDto) {
+    if (dto.paymentMethod === PaymentMethod.COD) {
+      throw new BadRequestException('Cash on Delivery is currently unavailable. Please pay online via Razorpay.');
+    }
+
     const cart = await this.cartService.getCart(userId, dto.sessionId);
 
     if (!cart.items || cart.items.length === 0) {

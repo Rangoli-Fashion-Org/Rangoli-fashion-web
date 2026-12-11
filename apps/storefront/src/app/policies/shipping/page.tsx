@@ -27,9 +27,9 @@ export default function ShippingPolicyPage() {
           </section>
 
           <section className="space-y-2">
-            <h2 className="font-serif text-base font-bold text-[#003D2D]">Cash on Delivery (COD) &amp; Online Payments</h2>
+            <h2 className="font-serif text-base font-bold text-[#003D2D]">Secure Online Payments</h2>
             <p>
-              We accept secure online payments (UPI, Debit/Credit Cards, NetBanking via Razorpay) as well as Cash on Delivery (COD) where available. All applicable delivery charges are displayed clearly before you confirm your order.
+              We accept secure prepaid online payments via UPI (Google Pay, PhonePe, Paytm), Debit/Credit Cards, and NetBanking powered by Razorpay. All applicable delivery charges are displayed clearly before you confirm your order.
             </p>
           </section>
 

@@ -20,29 +20,29 @@ interface CategoryItem {
 const DEFAULT_CATEGORIES: CategoryItem[] = [
   {
     id: '8929cbdc-97ce-49c0-902f-69869db999f5',
-    name: 'Premium Kurti Set',
+    name: 'Premium Kurti Sets',
     slug: 'premium-kurti-set',
     imageUrl: 'https://res.cloudinary.com/ijivdhjz/image/upload/v1794044221/categories/tqr5ayqaxciykqickcre.png',
     displayOrder: 1,
   },
   {
     id: 'cd71aad3-e52c-4f81-9cfc-aebb8f08d827',
-    name: 'Cotton Kurti Set',
+    name: 'Cotton Kurti Sets',
     slug: 'cotton-kurti-set',
     imageUrl: 'https://res.cloudinary.com/ijivdhjz/image/upload/v1794044984/categories/p74heoman1gxeciylnzu.png',
     displayOrder: 2,
   },
   {
     id: '148b9440-9ef5-4b24-a99c-e5393e6fc57a',
-    name: 'Cord Set',
+    name: 'Co-ord Sets',
     slug: 'cord-set',
     imageUrl: 'https://res.cloudinary.com/ijivdhjz/image/upload/v1794045186/categories/chowyzvouiqak6fko8dj.png',
     displayOrder: 3,
   },
   {
     id: 'c3e5ccd3-b6a1-49ca-8839-ad715f524025',
-    name: 'Top & Kurties',
-    slug: 'top-kurties',
+    name: 'Long Kurtis',
+    slug: 'long-top',
     imageUrl: 'https://res.cloudinary.com/ijivdhjz/image/upload/v1794045263/categories/iedqnkdzhaepjug2xpax.png',
     displayOrder: 4,
   },
@@ -114,7 +114,7 @@ export const CategoriesSection: React.FC = () => {
             <span className="text-[#C9A34A] text-xs sm:text-base shrink-0">✦</span>
           </div>
           <p className="text-[11px] sm:text-sm text-[#746D62] max-w-md sm:max-w-lg px-2">
-            Discover handcrafted styles, timeless traditions, and contemporary ethnic essentials.
+            Discover curated styles, timeless traditions, and contemporary ethnic essentials.
           </p>
         </div>
 

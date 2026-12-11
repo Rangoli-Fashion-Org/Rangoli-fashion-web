@@ -51,16 +51,16 @@ export default function AboutPage() {
     },
   });
 
-  const heading = data?.heading || 'Crafting Timeless Indian Elegance';
+  const heading = data?.heading || 'Style, Quality & Trust Since 2013';
   const brandStory =
     data?.brandStory ||
-    "Born from a reverence for India's textile heritage, Rangoli Fashions blends traditional craftsmanship with contemporary silhouettes. Every piece is designed to bring timeless elegance, comfort and a touch of royal sophistication to your celebrations.";
+    'Established in 2013, Rangoli Fashions is a trusted fashion destination located in Kakkattil, Kozhikode, Kerala. We bring you carefully selected collections of premium kurti sets, cotton kurti sets, co-ord sets, tops and contemporary ethnic wear, combining quality, comfort and affordable fashion. With over a decade of experience in fashion retail, we are now bringing our collections online for customers across Kerala and India.';
   const mission =
     data?.mission ||
-    "To celebrate India's rich textile heritage by creating elegant, comfortable and consciously crafted ethnic wear.";
+    'To deliver stylish, comfortable, and affordable ethnic wear crafted with quality fabrics and honest value for every occasion.';
   const vision =
     data?.vision ||
-    'To be a trusted ethnic wear brand that brings Indian craftsmanship to a global stage while empowering artisan communities.';
+    'To be Kerala and India’s most trusted destination for everyday and festive ethnic fashion — built on quality, personal care, and over a decade of retail trust since 2013.';
   const heroImage =
     data?.imageUrl ||
     'https://res.cloudinary.com/ijivdhjz/image/upload/v1794475302/about/t4fa9wsun8uyb78smv7e.png';
@@ -141,8 +141,8 @@ export default function AboutPage() {
   /* 4 Pillars of Our Craft */
   const pillars = [
     {
-      title: 'Artisanal Integrity',
-      description: 'Handloom fabrics sourced directly from traditional artisan clusters across Rajasthan & Gujarat.',
+      title: 'Quality Fabrics',
+      description: 'Carefully selected breathable cottons, rayons, and festive blends chosen for everyday comfort in Indian weather.',
       icon: (
         <svg
           className="w-7 h-7 text-[#E5C158]"

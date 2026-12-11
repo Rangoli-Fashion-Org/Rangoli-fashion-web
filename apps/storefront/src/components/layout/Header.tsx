@@ -151,7 +151,9 @@ export const Header: React.FC = () => {
     { label: 'Premium Kurti Sets', href: '/shop?category=premium-kurti-set' },
     { label: 'Cotton Kurti Sets', href: '/shop?category=cotton-kurti-set' },
     { label: 'Co-ord Sets', href: '/shop?category=cord-set' },
-    { label: 'Tops & Kurtis', href: '/shop?category=top-kurties' },
+    { label: 'Short Kurtis', href: '/shop?category=short-top' },
+    { label: 'Long Kurtis', href: '/shop?category=long-top' },
+    { label: 'Crop Tops', href: '/shop?category=crop-top' },
   ];
 
   return (

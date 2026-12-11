@@ -195,7 +195,13 @@ export const Footer: React.FC = () => {
                 <Link href="/shop?category=cord-set" className="hover:text-[#E5C158] transition-colors">Co-ord Sets</Link>
               </li>
               <li>
-                <Link href="/shop?category=top-kurties" className="hover:text-[#E5C158] transition-colors">Tops &amp; Kurtis</Link>
+                <Link href="/shop?category=short-top" className="hover:text-[#E5C158] transition-colors">Short Kurtis</Link>
+              </li>
+              <li>
+                <Link href="/shop?category=long-top" className="hover:text-[#E5C158] transition-colors">Long Kurtis</Link>
+              </li>
+              <li>
+                <Link href="/shop?category=crop-top" className="hover:text-[#E5C158] transition-colors">Tops &amp; Crop Tops</Link>
               </li>
               <li>
                 <Link href="/shop" className="hover:text-[#E5C158] transition-colors font-medium text-[#C9A34A]">View All Styles →</Link>
