@@ -40,69 +40,6 @@ export interface VideoReel {
   product?: ReelProduct | null;
 }
 
-const FALLBACK_REELS: VideoReel[] = [
-  {
-    id: 'reel-1',
-    title: 'Lavender Chanderi Silk Kurti Set',
-    videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-fashion-model-in-traditional-dress-in-a-field-41555-large.mp4',
-    videoType: 'DIRECT_CDN',
-    badgeText: 'POPULAR',
-    viewCount: '45.1K',
-    displayOrder: 1,
-    isActive: true,
-  },
-  {
-    id: 'reel-2',
-    title: 'Handcrafted Chikankari Pastel Blue Suit',
-    videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-woman-showing-a-fashion-dress-41558-large.mp4',
-    videoType: 'DIRECT_CDN',
-    badgeText: 'CLASSIC',
-    viewCount: '78.4K',
-    displayOrder: 2,
-    isActive: true,
-  },
-  {
-    id: 'reel-3',
-    title: 'Indigo Block-Printed Pure Cotton Kurti',
-    videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-model-posing-in-a-pink-and-gold-dress-41559-large.mp4',
-    videoType: 'DIRECT_CDN',
-    badgeText: 'NEW',
-    viewCount: '12.1K',
-    displayOrder: 3,
-    isActive: true,
-  },
-  {
-    id: 'reel-4',
-    title: 'Midnight Black Regal Anarkali Gown',
-    videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-fashion-model-wearing-a-gold-dress-41561-large.mp4',
-    videoType: 'DIRECT_CDN',
-    badgeText: 'FASHION',
-    viewCount: '95.6K',
-    displayOrder: 4,
-    isActive: true,
-  },
-  {
-    id: 'reel-5',
-    title: 'Royal Mustard Bandhani Festive Flared Kurti',
-    videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-woman-posing-in-traditional-indian-outfit-41560-large.mp4',
-    videoType: 'DIRECT_CDN',
-    badgeText: 'TRENDING',
-    viewCount: '1.1M',
-    displayOrder: 5,
-    isActive: true,
-  },
-  {
-    id: 'reel-6',
-    title: 'Crimson Leheriya Mirror Work Festive Kurta',
-    videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-model-holding-a-veil-in-an-ethnic-dress-41557-large.mp4',
-    videoType: 'DIRECT_CDN',
-    badgeText: 'VIRAL',
-    viewCount: '52.1K',
-    displayOrder: 6,
-    isActive: true,
-  },
-];
-
 // Helper to extract YouTube ID (handles Shorts, watch, youtu.be)
 function getYouTubeEmbedUrl(url: string): string | null {
   try {
@@ -267,13 +204,13 @@ const ReelCard: React.FC<{
 };
 
 export const VideoReelsSection: React.FC = () => {
-  const { data: reels = FALLBACK_REELS } = useQuery<VideoReel[]>({
+  const { data: reels = [] } = useQuery<VideoReel[]>({
     queryKey: ['reels'],
     queryFn: async () => {
       const res = await fetchApi<VideoReel[]>('/reels');
       return res.success && Array.isArray(res.data) && res.data.length > 0
         ? res.data
-        : FALLBACK_REELS;
+        : [];
     },
   });
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
@@ -336,6 +273,10 @@ export const VideoReelsSection: React.FC = () => {
 
   const activeReel = selectedIndex !== null ? reels[selectedIndex] : null;
 
+  if (reels.length === 0) {
+    return null;
+  }
+
   return (
     <section className="relative w-full py-12 md:py-16 bg-[#FFFDF9] border-y border-[#C9A34A]/15 overflow-hidden">
       {/* Background Decorative Floral / Gold Accent */}
@@ -358,10 +299,10 @@ export const VideoReelsSection: React.FC = () => {
               </span>
             </div>
             <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-[#002D21] tracking-tight">
-              Trending Festive Reels
+              Trending Fashion Reels
             </h2>
             <p className="text-sm sm:text-base text-gray-600 mt-1 max-w-xl font-light">
-              Watch our handcrafted silk silhouettes and celebratory edits come alive. Tap any video to shop the look.
+              Watch our latest kurti sets, cotton co-ords, and festive styles in motion. Tap any video to shop the look.
             </p>
           </div>
 

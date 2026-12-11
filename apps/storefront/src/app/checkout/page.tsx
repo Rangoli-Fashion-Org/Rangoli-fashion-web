@@ -23,9 +23,9 @@ export default function CheckoutPage() {
   const [street, setStreet] = useState('');
   const [apartment, setApartment] = useState('');
   const [city, setCity] = useState('');
-  const [state, setState] = useState('Rajasthan');
+  const [state, setState] = useState('Kerala');
   const [postalCode, setPostalCode] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState<'RAZORPAY' | 'COD'>('RAZORPAY');
+  const paymentMethod = 'RAZORPAY' as const;
 
   const [savedAddresses, setSavedAddresses] = useState<any[]>([]);
   const [selectedAddressId, setSelectedAddressId] = useState<string>('');
@@ -148,17 +148,10 @@ export default function CheckoutPage() {
         };
       }
 
-      // 2. If COD, redirect immediately
-      if (paymentMethod === 'COD') {
-        await refreshCart();
-        router.push(`/order-success?orderNumber=${order.orderNumber}`);
-        return;
-      }
-
       // Save pending order so retrying Razorpay payment reuses the same order
       setPendingOrder(order);
 
-      // 3. If Razorpay, initialize Razorpay Gateway
+      // 2. Initialize Razorpay Gateway
       const razorpayOrderRes = await fetchApi<any>('/payments/razorpay/create-order', {
         method: 'POST',
         body: JSON.stringify({ orderId: order.id }),
@@ -407,17 +400,13 @@ export default function CheckoutPage() {
               </h2>
 
               <div className="space-y-3">
-                <label
-                  className={`flex items-start p-4 border rounded-lg cursor-pointer transition-colors ${
-                    paymentMethod === 'RAZORPAY' ? 'border-[#003D2D] bg-[#FFF8ED]' : 'border-[#E8DFD0] bg-white'
-                  }`}
-                >
+                <div className="flex items-start p-4 border rounded-lg border-[#003D2D] bg-[#FFF8ED]">
                   <input
                     type="radio"
                     name="paymentMethod"
                     value="RAZORPAY"
-                    checked={paymentMethod === 'RAZORPAY'}
-                    onChange={() => setPaymentMethod('RAZORPAY')}
+                    checked
+                    readOnly
                     className="mt-1 text-[#003D2D]"
                   />
                   <div className="ml-3">
@@ -428,30 +417,7 @@ export default function CheckoutPage() {
                       Pay securely via UPI (Google Pay, PhonePe, Paytm), Cards, Netbanking or Wallets.
                     </p>
                   </div>
-                </label>
-
-                <label
-                  className={`flex items-start p-4 border rounded-lg cursor-pointer transition-colors ${
-                    paymentMethod === 'COD' ? 'border-[#003D2D] bg-[#FFF8ED]' : 'border-[#E8DFD0] bg-white'
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="paymentMethod"
-                    value="COD"
-                    checked={paymentMethod === 'COD'}
-                    onChange={() => setPaymentMethod('COD')}
-                    className="mt-1 text-[#003D2D]"
-                  />
-                  <div className="ml-3">
-                    <span className="font-semibold text-sm text-[#191714]">
-                      Cash on Delivery (COD)
-                    </span>
-                    <p className="text-xs text-[#746D62] mt-0.5">
-                      Pay in cash upon doorstep delivery.
-                    </p>
-                  </div>
-                </label>
+                </div>
               </div>
             </div>
           </div>
@@ -532,9 +498,7 @@ export default function CheckoutPage() {
               >
                 {isSubmitting
                   ? 'Processing Order...'
-                  : paymentMethod === 'RAZORPAY'
-                  ? `Pay ${formatINR(cart.total)} with Razorpay`
-                  : `Place COD Order (${formatINR(cart.total)})`}
+                  : `Pay ${formatINR(cart.total)} with Razorpay`}
               </button>
 
               <div className="text-[11px] text-[#746D62] text-center space-y-1 pt-2">

@@ -14,10 +14,12 @@ function ShopContent() {
   const collectionParam = searchParams.get('collection') || '';
   const searchParam = searchParams.get('search') || '';
   const filterParam = searchParams.get('filter') || '';
+  const maxPriceParam = searchParams.get('maxPrice') || '';
 
   // Filter States
   const [selectedCategory, setSelectedCategory] = useState(categoryParam);
   const [selectedCollection, setSelectedCollection] = useState(collectionParam);
+  const [selectedMaxPrice, setSelectedMaxPrice] = useState(maxPriceParam);
   const [selectedSort, setSelectedSort] = useState<'newest' | 'price_asc' | 'price_desc'>('newest');
   const [selectedSize, setSelectedSize] = useState<string>('');
   const [inStockOnly, setInStockOnly] = useState(false);
@@ -29,7 +31,9 @@ function ShopContent() {
   useEffect(() => {
     setSelectedCategory(categoryParam);
     setSelectedCollection(collectionParam);
-  }, [categoryParam, collectionParam]);
+    setSelectedMaxPrice(maxPriceParam);
+    setPage(1);
+  }, [categoryParam, collectionParam, maxPriceParam]);
 
   const { data: categories = [] } = useQuery<any[]>({
     queryKey: ['categories'],
@@ -53,6 +57,7 @@ function ShopContent() {
       {
         category: selectedCategory,
         collection: selectedCollection,
+        maxPrice: selectedMaxPrice,
         search: searchParam,
         sort: selectedSort,
         size: selectedSize,
@@ -64,6 +69,7 @@ function ShopContent() {
       const query = new URLSearchParams();
       if (selectedCategory) query.set('category', selectedCategory);
       if (selectedCollection) query.set('collection', selectedCollection);
+      if (selectedMaxPrice) query.set('maxPrice', selectedMaxPrice);
       if (searchParam) query.set('search', searchParam);
       if (selectedSort) query.set('sort', selectedSort);
       if (selectedSize) query.set('size', selectedSize);
@@ -94,6 +100,8 @@ function ShopContent() {
     ? categories.find((c) => c.slug === selectedCategory)?.name || 'Collection'
     : selectedCollection
     ? collections.find((c) => c.slug === selectedCollection)?.name || 'Collection'
+    : selectedMaxPrice
+    ? `Styles Under ₹${Number(selectedMaxPrice).toLocaleString('en-IN')}`
     : searchParam
     ? `Search results for "${searchParam}"`
     : filterParam === 'new_arrivals'
@@ -111,13 +119,39 @@ function ShopContent() {
         </nav>
 
         {/* Heading & Subtitle */}
-        <div className="text-center max-w-2xl mx-auto mb-10">
+        <div className="text-center max-w-2xl mx-auto mb-6">
           <h1 className="font-serif text-3xl sm:text-4xl text-[#191714] font-medium tracking-tight">
             {pageTitle}
           </h1>
           <p className="mt-2 text-xs sm:text-sm text-[#746D62]">
-            Elegant co-ord and kurti sets designed with rich artisanal fabrics for a refined look.
+            Quality kurti sets, cotton co-ord sets, and everyday ethnic wear from Rangoli Fashions — Since 2013.
           </p>
+        </div>
+
+        {/* Quick Budget Filter Pills */}
+        <div className="flex flex-wrap items-center justify-center gap-2 mb-8">
+          {[
+            { label: 'All Prices', value: '' },
+            { label: 'Under ₹699', value: '699' },
+            { label: 'Under ₹999', value: '999' },
+            { label: 'Under ₹1,499', value: '1499' },
+          ].map((tier) => (
+            <button
+              key={tier.label}
+              type="button"
+              onClick={() => {
+                setSelectedMaxPrice(tier.value);
+                setPage(1);
+              }}
+              className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all border ${
+                selectedMaxPrice === tier.value
+                  ? 'bg-[#003D2D] text-[#FFF8ED] border-[#003D2D] shadow-sm'
+                  : 'bg-white text-[#191714] border-[#E8DFD0] hover:border-[#003D2D]'
+              }`}
+            >
+              {tier.label}
+            </button>
+          ))}
         </div>
 
         {/* Controls Bar / Sticky Filter Bar */}
@@ -159,13 +193,15 @@ function ShopContent() {
             <div className="sticky top-[165px] bg-white border border-[#E8DFD0] rounded-xl p-5 shadow-xs space-y-6 max-h-[calc(100vh-185px)] overflow-y-auto">
               <div className="flex items-center justify-between pb-3 border-b border-[#E8DFD0]">
                 <h3 className="font-serif text-base font-semibold text-[#191714]">Filters</h3>
-                {(selectedCategory || selectedCollection || selectedSize || inStockOnly) && (
+                {(selectedCategory || selectedCollection || selectedMaxPrice || selectedSize || inStockOnly) && (
                   <button
                     onClick={() => {
                       setSelectedCategory('');
                       setSelectedCollection('');
+                      setSelectedMaxPrice('');
                       setSelectedSize('');
                       setInStockOnly(false);
+                      setPage(1);
                     }}
                     className="text-xs text-[#8B1E1E] hover:underline"
                   >

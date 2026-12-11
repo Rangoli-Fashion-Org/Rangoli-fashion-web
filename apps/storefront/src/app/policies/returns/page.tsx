@@ -46,7 +46,7 @@ export default function ReturnsPolicyPage() {
           <section className="space-y-2">
             <h2 className="font-serif text-base font-bold text-[#003D2D]">Order Cancellation &amp; Refund Process</h2>
             <p>
-              Orders can be cancelled before dispatch by contacting us on WhatsApp with your Order ID. Once a returned garment is received and passes quality inspection at our store, refunds are processed within 5–7 business days to your original payment method (for COD orders, refunds are transferred via UPI or bank NEFT).
+              Orders can be cancelled before dispatch by contacting us on WhatsApp with your Order ID. Once a returned garment is received and passes quality inspection at our store, refunds are processed within 5–7 business days to your original payment method.
             </p>
           </section>
         </div>

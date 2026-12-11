@@ -7,77 +7,10 @@ import { ArrowRight, ChevronLeft, ChevronRight, Award } from 'lucide-react';
 import { ProductCard } from '../product/ProductCard';
 import { fetchApi } from '../../lib/api';
 
-const DEFAULT_BEST_SELLERS = [
-  {
-    id: 'bs-1',
-    name: 'Varanasi Pure Katan Silk Zari Saree',
-    slug: 'varanasi-pure-katan-silk-zari-saree',
-    regularPrice: 8499,
-    salePrice: 6999,
-    discountPercentage: 18,
-    averageRating: 4.9,
-    reviewCount: 42,
-    images: [
-      {
-        url: 'https://res.cloudinary.com/ijivdhjz/image/upload/v1794044221/categories/tqr5ayqaxciykqickcre.png',
-        isPrimary: true,
-      },
-    ],
-  },
-  {
-    id: 'bs-2',
-    name: 'Royal Emerald Chanderi Anarkali Suit Set',
-    slug: 'royal-emerald-chanderi-anarkali-suit-set',
-    regularPrice: 5999,
-    salePrice: 4799,
-    discountPercentage: 20,
-    averageRating: 4.8,
-    reviewCount: 38,
-    images: [
-      {
-        url: 'https://res.cloudinary.com/ijivdhjz/image/upload/v1794044984/categories/p74heoman1gxeciylnzu.png',
-        isPrimary: true,
-      },
-    ],
-  },
-  {
-    id: 'bs-3',
-    name: 'Heritage Zardozi Embroidered Velvet Lehenga',
-    slug: 'heritage-zardozi-embroidered-velvet-lehenga',
-    regularPrice: 16999,
-    salePrice: 13999,
-    discountPercentage: 18,
-    averageRating: 5.0,
-    reviewCount: 56,
-    images: [
-      {
-        url: 'https://res.cloudinary.com/ijivdhjz/image/upload/v1794045186/categories/chowyzvouiqak6fko8dj.png',
-        isPrimary: true,
-      },
-    ],
-  },
-  {
-    id: 'bs-4',
-    name: 'Festive Handwoven Georgette Flared Kurti',
-    slug: 'festive-handwoven-georgette-flared-kurti',
-    regularPrice: 3299,
-    salePrice: 2499,
-    discountPercentage: 24,
-    averageRating: 4.7,
-    reviewCount: 29,
-    images: [
-      {
-        url: 'https://res.cloudinary.com/ijivdhjz/image/upload/v1794045263/categories/iedqnkdzhaepjug2xpax.png',
-        isPrimary: true,
-      },
-    ],
-  },
-];
-
 export const BestSellers: React.FC = () => {
   const [pageIndex, setPageIndex] = useState(0);
 
-  const { data: products = DEFAULT_BEST_SELLERS } = useQuery<any[]>({
+  const { data: products = [], isLoading } = useQuery<any[]>({
     queryKey: ['products', 'best-sellers', 8],
     queryFn: async () => {
       const res = await fetchApi<any[]>('/products/best-sellers?limit=8');
@@ -91,9 +24,13 @@ export const BestSellers: React.FC = () => {
           return list;
         }
       }
-      return DEFAULT_BEST_SELLERS;
+      return [];
     },
   });
+
+  if (!isLoading && products.length === 0) {
+    return null;
+  }
 
   const itemsPerPage = 4;
   const totalPages = Math.max(1, Math.ceil(products.length / itemsPerPage));
@@ -119,7 +56,7 @@ export const BestSellers: React.FC = () => {
         <div className="flex flex-col items-center justify-center text-center mb-6 sm:mb-9 space-y-1.5 sm:space-y-2">
           <div className="inline-flex items-center space-x-1.5 sm:space-x-2 px-3 sm:px-4 py-1 rounded-full bg-[#F4E6CF] border border-[#C9A34A]/50 text-[#7A520C] text-[9px] sm:text-xs font-bold uppercase tracking-widest shadow-2xs">
             <Award size={12} className="text-[#C9A34A]" />
-            <span>Most Loved by Patrons</span>
+            <span>Most Loved by Customers</span>
             <span>✦</span>
           </div>
 
@@ -128,11 +65,18 @@ export const BestSellers: React.FC = () => {
           </h2>
 
           <p className="text-[11px] sm:text-sm text-[#746D62] max-w-md sm:max-w-lg px-2">
-            Our most-coveted silhouettes, celebrated across India for timeless grace, regal comfort, and heirloom craftsmanship.
+            Our most-loved kurti sets, co-ords, and everyday favourites chosen by shoppers across Kerala and India.
           </p>
         </div>
 
         {/* Product Grid with Carousel Controls */}
+        {isLoading ? (
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
+            {[1, 2, 3, 4].map((n) => (
+              <div key={n} className="aspect-[3/4] bg-[#FAF6F0] animate-pulse rounded-2xl" />
+            ))}
+          </div>
+        ) : (
         <div className="relative">
           {totalPages > 1 && (
             <>
@@ -189,6 +133,7 @@ export const BestSellers: React.FC = () => {
             </div>
           )}
         </div>
+        )}
 
         {/* Bottom Call to Action */}
         <div className="mt-6 sm:mt-7 text-center">

@@ -64,14 +64,14 @@ export class SettingsService {
       contact = await this.prisma.contactInformation.create({
         data: {
           storeName: 'Rangoli Fashions',
-          email: 'support@rangolifashions.com',
-          phone: '+91 98765 43210',
-          whatsapp: '+91 98765 43210',
-          address: '42, Silk Heritage Lane, Fashion District',
-          city: 'Jaipur',
-          state: 'Rajasthan',
+          email: 'Rangolifashions.in@gmail.com',
+          phone: '+91 9526665005',
+          whatsapp: '+91 9526665005',
+          address: 'Kakkattil',
+          city: 'Kozhikode',
+          state: 'Kerala',
           country: 'India',
-          postalCode: '302001',
+          postalCode: '673507',
           businessHours: 'Mon - Sat: 10:00 AM - 8:00 PM IST',
         },
       });
@@ -105,8 +105,10 @@ export class SettingsService {
     }
     return this.prisma.aboutContent.create({
       data: {
-        heading: data.heading || 'Crafting Timeless Indian Elegance',
-        brandStory: data.brandStory || 'Rangoli Fashions was born out of a deep reverence for India’s rich textile heritage.',
+        heading: data.heading || 'Style, Quality & Trust Since 2013',
+        brandStory:
+          data.brandStory ||
+          'Established in 2013, Rangoli Fashions is a trusted fashion destination located in Kakkattil, Kozhikode, Kerala. We bring you carefully selected collections of premium kurti sets, cotton kurti sets, co-ord sets, tops and contemporary ethnic wear.',
         mission: data.mission,
         vision: data.vision,
         imageUrl: data.imageUrl,

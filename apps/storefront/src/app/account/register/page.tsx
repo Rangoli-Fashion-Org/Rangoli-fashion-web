@@ -106,7 +106,7 @@ export default function CustomerRegisterPage() {
                   Begin Your Journey of <span className="italic font-medium text-[#E5C158]">Pure Grace</span>
                 </h2>
                 <p className="text-xs text-[#E8DFD0]/80 leading-relaxed">
-                  Join our cherished circle of patrons to enjoy handloom exclusives, bespoke drape consultations, and timeless festive silhouettes.
+                  Join the Rangoli Fashions community for early access to new kurti sets, cotton co-ords, festive styles, and exclusive member offers.
                 </p>
               </div>
 

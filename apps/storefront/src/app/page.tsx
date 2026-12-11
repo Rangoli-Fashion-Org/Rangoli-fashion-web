@@ -2,6 +2,7 @@ import React from 'react';
 import { HeroBanner } from '../components/home/HeroBanner';
 import { ShoppingBenefits } from '../components/home/ShoppingBenefits';
 import { CategoriesSection } from '../components/home/CategoriesSection';
+import { ShopByBudget } from '../components/home/ShopByBudget';
 import { FestiveBanner } from '../components/home/FestiveBanner';
 import { VideoReelsSection } from '../components/home/VideoReelsSection';
 import { NewArrivals } from '../components/home/NewArrivals';
@@ -33,6 +34,9 @@ export default function HomePage() {
 
         {/* 3. Shop by Category (Royal Jharokha Arched Cards) */}
         <CategoriesSection />
+
+        {/* 3b. Shop by Budget (Under ₹699 / ₹999 / ₹1,499) */}
+        <ShopByBudget />
 
         {/* 4. Festive Elegance Promotional Banner */}
         <FestiveBanner />

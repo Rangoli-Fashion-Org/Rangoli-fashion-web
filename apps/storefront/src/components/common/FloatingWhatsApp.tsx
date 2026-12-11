@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { fetchApi } from '../../lib/api';
 
 export const FloatingWhatsApp: React.FC = () => {
-  const [whatsappNumber, setWhatsappNumber] = useState<string>('');
+  const [whatsappNumber, setWhatsappNumber] = useState<string>('919526665005');
 
   useEffect(() => {
     fetchApi<any>('/settings/contact-info').then((res) => {

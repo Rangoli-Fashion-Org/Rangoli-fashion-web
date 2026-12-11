@@ -75,7 +75,7 @@ export default function AccountDashboardPage() {
   const [addrStreet, setAddrStreet] = useState('');
   const [addrApartment, setAddrApartment] = useState('');
   const [addrCity, setAddrCity] = useState('');
-  const [addrState, setAddrState] = useState('Rajasthan');
+  const [addrState, setAddrState] = useState('Kerala');
   const [addrPostalCode, setAddrPostalCode] = useState('');
   const [addrIsDefault, setAddrIsDefault] = useState(false);
   const [addressError, setAddressError] = useState('');
@@ -130,7 +130,7 @@ export default function AccountDashboardPage() {
     setAddrStreet('');
     setAddrApartment('');
     setAddrCity('');
-    setAddrState('Rajasthan');
+    setAddrState('Kerala');
     setAddrPostalCode('');
     setAddrIsDefault(addresses.length === 0);
     setAddressError('');
@@ -686,7 +686,7 @@ export default function AccountDashboardPage() {
                               required
                               value={addrPhoneNumber}
                               onChange={(e) => setAddrPhoneNumber(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                              placeholder="9876543210"
+                              placeholder="9526665005"
                               className="w-full pl-12 pr-3.5 py-2.5 border border-[#E8DFD0] rounded-xl text-[#191714] focus:outline-none focus:border-[#003D2D] focus:ring-1 focus:ring-[#003D2D] bg-[#FCFAF6]"
                             />
                           </div>
@@ -732,7 +732,7 @@ export default function AccountDashboardPage() {
                             required
                             value={addrCity}
                             onChange={(e) => setAddrCity(e.target.value)}
-                            placeholder="e.g. Jaipur"
+                            placeholder="e.g. Kozhikode"
                             className="w-full px-3.5 py-2.5 border border-[#E8DFD0] rounded-xl text-[#191714] focus:outline-none focus:border-[#003D2D] focus:ring-1 focus:ring-[#003D2D] bg-[#FCFAF6]"
                           />
                         </div>
@@ -918,7 +918,7 @@ export default function AccountDashboardPage() {
                       My Wishlist
                     </h2>
                     <p className="text-xs text-[#746D62]">
-                      Your curated treasure trove of favored sarees, lehengas, and couture edits.
+                      Your saved collection of favourite kurti sets, co-ord sets, and everyday ethnic styles.
                     </p>
                   </div>
                 </div>

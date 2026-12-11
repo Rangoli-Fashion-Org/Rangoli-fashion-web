@@ -19,7 +19,7 @@ export const ShoppingBenefits: React.FC = () => {
   const freeThreshold =
     publicSettings?.free_shipping_threshold !== undefined
       ? Math.max(0, Number(publicSettings.free_shipping_threshold) || 0)
-      : 0;
+      : 999;
 
   const benefits = [
     {
