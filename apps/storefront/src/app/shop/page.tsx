@@ -33,7 +33,7 @@ function ShopContent() {
     setSelectedCollection(collectionParam);
     setSelectedMaxPrice(maxPriceParam);
     setPage(1);
-  }, [categoryParam, collectionParam, maxPriceParam]);
+  }, [categoryParam, collectionParam, maxPriceParam, filterParam]);
 
   const { data: categories = [] } = useQuery<any[]>({
     queryKey: ['categories'],
@@ -106,6 +106,8 @@ function ShopContent() {
     ? `Search results for "${searchParam}"`
     : filterParam === 'new_arrivals'
     ? 'New Arrivals'
+    : filterParam === 'best_sellers'
+    ? 'Best Sellers'
     : 'All Collections';
 
   return (

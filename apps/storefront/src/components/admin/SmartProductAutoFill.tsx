@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Sparkles, Copy, Check, Wand2 } from 'lucide-react';
+import { Sparkles, Copy, Check } from 'lucide-react';
 
 export interface ParsedProductData {
   name: string;
@@ -377,13 +377,6 @@ export const SmartProductAutoFill: React.FC<SmartProductAutoFillProps> = ({
     }
   };
 
-  const handleLoadAndAutoFillSample = () => {
-    setRawText(SAMPLE_TEMPLATE);
-    const result = parseProductText(SAMPLE_TEMPLATE, categories, collections);
-    onAutoFill(result.parsed, result.matchedCategoryId, result.matchedCollectionId);
-    setStatusMessage('✓ All 16 product fields (including Product Description, Colours, Category & SEO) have been auto-filled 100%!');
-  };
-
   const handleAutoFillFromText = () => {
     if (!rawText.trim()) {
       setStatusMessage('Please paste or type formatted product details into the text box above first.');
@@ -422,15 +415,6 @@ export const SmartProductAutoFill: React.FC<SmartProductAutoFillProps> = ({
           >
             {copiedSample ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
             <span>{copiedSample ? 'COPIED SAMPLE!' : 'COPY SAMPLE FORMAT'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleLoadAndAutoFillSample}
-            className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 bg-[#0066FF] hover:bg-[#0052CC] text-white rounded-lg text-xs font-bold shadow-xs transition-colors"
-          >
-            <Wand2 size={14} />
-            <span>LOAD &amp; AUTO-FILL SAMPLE</span>
           </button>
         </div>
       </div>
