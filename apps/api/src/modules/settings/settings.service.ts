@@ -52,6 +52,22 @@ export class SettingsService {
     });
   }
 
+  async updateSocialLink(
+    id: string,
+    data: { platform?: string; url?: string; icon?: string; displayOrder?: number; isActive?: boolean },
+  ) {
+    return this.prisma.socialLink.update({
+      where: { id },
+      data: {
+        ...(data.platform !== undefined ? { platform: data.platform.trim() } : {}),
+        ...(data.url !== undefined ? { url: data.url.trim() } : {}),
+        ...(data.icon !== undefined ? { icon: data.icon } : {}),
+        ...(data.displayOrder !== undefined ? { displayOrder: data.displayOrder } : {}),
+        ...(data.isActive !== undefined ? { isActive: data.isActive } : {}),
+      },
+    });
+  }
+
   async deleteSocialLink(id: string) {
     await this.prisma.socialLink.delete({ where: { id } });
     return { success: true, message: 'Social link removed' };

@@ -79,6 +79,16 @@ export class SettingsController {
 
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.SUPER_ADMIN, UserRole.ADMIN)
+  @Put('admin/social-links/:id')
+  updateSocialLink(
+    @Param('id') id: string,
+    @Body() body: { platform?: string; url?: string; icon?: string; displayOrder?: number; isActive?: boolean },
+  ) {
+    return this.settingsService.updateSocialLink(id, body);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.SUPER_ADMIN, UserRole.ADMIN)
   @Delete('admin/social-links/:id')
   deleteSocialLink(@Param('id') id: string) {
     return this.settingsService.deleteSocialLink(id);
