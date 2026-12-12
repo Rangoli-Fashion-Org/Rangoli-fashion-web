@@ -46,6 +46,20 @@ const DEFAULT_CATEGORIES: CategoryItem[] = [
     imageUrl: 'https://res.cloudinary.com/ijivdhjz/image/upload/v1794045263/categories/iedqnkdzhaepjug2xpax.png',
     displayOrder: 4,
   },
+  {
+    id: 'short-top-default',
+    name: 'Short Kurtis',
+    slug: 'short-top',
+    imageUrl: null,
+    displayOrder: 5,
+  },
+  {
+    id: 'crop-top-default',
+    name: 'Crop Tops',
+    slug: 'crop-top',
+    imageUrl: null,
+    displayOrder: 6,
+  },
 ];
 
 export const CategoriesSection: React.FC = () => {
@@ -74,9 +88,9 @@ export const CategoriesSection: React.FC = () => {
   if (isLoading) {
     return (
       <section className="py-8 sm:py-11 md:py-12 bg-[#FFF8ED]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
-            {[1, 2, 3, 4].map((i) => (
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
               <div key={i} className="aspect-[3/4.6] bg-[#E8DFD0]/40 rounded-t-[80px] rounded-b-2xl animate-pulse" />
             ))}
           </div>
@@ -88,6 +102,8 @@ export const CategoriesSection: React.FC = () => {
   if (categories.length === 0) {
     return null;
   }
+
+  const useFourColumnGrid = categories.length > 6;
 
   return (
     <section className="relative pt-8 pb-6 sm:pt-11 sm:pb-8 md:pt-12 md:pb-10 bg-gradient-to-b from-[#FFFDF9] via-[#FDF6EB] to-[#F7EDE0] overflow-hidden">
@@ -118,8 +134,12 @@ export const CategoriesSection: React.FC = () => {
           </p>
         </div>
 
-        {/* 4 Royal Jharokha Arched Category Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
+        {/* Royal Jharokha Arched Category Cards: 3 per row for <= 6 categories, 4 per row for > 6 */}
+        <div
+          className={`grid grid-cols-2 gap-3 sm:gap-5 lg:gap-6 mx-auto ${
+            useFourColumnGrid ? 'md:grid-cols-4' : 'md:grid-cols-3 max-w-5xl'
+          }`}
+        >
           {categories.map((category) => (
             <Link
               key={category.id}
@@ -137,7 +157,7 @@ export const CategoriesSection: React.FC = () => {
                       alt={category.name}
                       fill
                       loading="lazy"
-                      sizes="(max-width: 768px) 50vw, 25vw"
+                      sizes={useFourColumnGrid ? '(max-width: 768px) 50vw, 25vw' : '(max-width: 768px) 50vw, 33vw'}
                       className="object-cover object-top"
                     />
                   ) : (

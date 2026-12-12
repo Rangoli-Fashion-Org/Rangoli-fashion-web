@@ -76,7 +76,22 @@ export class ProductsService {
       const priceFilter: Prisma.DecimalFilter = {};
       if (query.minPrice) priceFilter.gte = new Prisma.Decimal(query.minPrice);
       if (query.maxPrice) priceFilter.lte = new Prisma.Decimal(query.maxPrice);
-      where.regularPrice = priceFilter;
+
+      const existingAnd = Array.isArray(where.AND)
+        ? where.AND
+        : where.AND
+          ? [where.AND]
+          : [];
+
+      where.AND = [
+        ...existingAnd,
+        {
+          OR: [
+            { salePrice: { not: null, ...priceFilter } },
+            { salePrice: null, regularPrice: priceFilter },
+          ],
+        },
+      ];
     }
 
     if (query.inStock === 'true') {
